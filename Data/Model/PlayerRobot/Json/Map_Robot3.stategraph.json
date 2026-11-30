@@ -21,7 +21,9 @@
                     "links": []
                 },
                 "blend": true,
-                "blendDuration": 0.20000000298023224
+                "blendDuration": 0.20000000298023224,
+                "exitTime": false,
+                "exitTimeValue": 0.0
             }
         ],
         "editor": {
@@ -95,7 +97,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 },
                 {
                     "id": 9,
@@ -131,7 +135,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 },
                 {
                     "id": 216,
@@ -167,7 +173,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": true,
+                    "exitTimeValue": 0.30000001192092896
                 }
             ],
             "child": {
@@ -363,7 +371,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 },
                 {
                     "id": 12,
@@ -411,7 +421,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 },
                 {
                     "id": 190,
@@ -501,7 +513,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 },
                 {
                     "id": 227,
@@ -537,7 +551,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": true,
+                    "exitTimeValue": 0.44999998807907104
                 }
             ],
             "child": {
@@ -824,7 +840,9 @@
                             ]
                         },
                         "blend": true,
-                        "blendDuration": 0.20000000298023224
+                        "blendDuration": 0.20000000298023224,
+                        "exitTime": false,
+                        "exitTimeValue": 0.0
                     },
                     {
                         "id": 88,
@@ -873,7 +891,9 @@
                             ]
                         },
                         "blend": true,
-                        "blendDuration": 0.20000000298023224
+                        "blendDuration": 0.20000000298023224,
+                        "exitTime": false,
+                        "exitTimeValue": 0.0
                     }
                 ],
                 "editor": {
@@ -981,7 +1001,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 },
                 {
                     "id": 189,
@@ -1029,7 +1051,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 },
                 {
                     "id": 232,
@@ -1065,7 +1089,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 }
             ],
             "child": {
@@ -1290,7 +1316,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 },
                 {
                     "id": 46,
@@ -1353,7 +1381,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 },
                 {
                     "id": 18,
@@ -1428,7 +1458,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 },
                 {
                     "id": 195,
@@ -1570,7 +1602,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 }
             ],
             "child": {
@@ -1801,7 +1835,9 @@
                             ]
                         },
                         "blend": true,
-                        "blendDuration": 0.20000000298023224
+                        "blendDuration": 0.20000000298023224,
+                        "exitTime": false,
+                        "exitTimeValue": 0.0
                     }
                 ],
                 "editor": {
@@ -1887,7 +1923,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 }
             ],
             "child": {
@@ -2046,7 +2084,9 @@
                             ]
                         },
                         "blend": true,
-                        "blendDuration": 0.20000000298023224
+                        "blendDuration": 0.20000000298023224,
+                        "exitTime": false,
+                        "exitTimeValue": 0.0
                     },
                     {
                         "id": 206,
@@ -2083,7 +2123,9 @@
                             ]
                         },
                         "blend": true,
-                        "blendDuration": 0.20000000298023224
+                        "blendDuration": 0.20000000298023224,
+                        "exitTime": false,
+                        "exitTimeValue": 0.0
                     }
                 ],
                 "editor": {
@@ -2144,7 +2186,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 },
                 {
                     "id": 225,
@@ -2207,7 +2251,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 },
                 {
                     "id": 229,
@@ -2270,7 +2316,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 }
             ],
             "child": {
@@ -2393,7 +2441,9 @@
                             ]
                         },
                         "blend": true,
-                        "blendDuration": 0.20000000298023224
+                        "blendDuration": 0.20000000298023224,
+                        "exitTime": false,
+                        "exitTimeValue": 0.0
                     },
                     {
                         "id": 224,
@@ -2442,7 +2492,9 @@
                             ]
                         },
                         "blend": true,
-                        "blendDuration": 0.20000000298023224
+                        "blendDuration": 0.20000000298023224,
+                        "exitTime": false,
+                        "exitTimeValue": 0.0
                     }
                 ],
                 "editor": {
@@ -2540,7 +2592,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 },
                 {
                     "id": 238,
@@ -2656,7 +2710,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 },
                 {
                     "id": 243,
@@ -2719,7 +2775,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 },
                 {
                     "id": 236,
@@ -2820,7 +2878,9 @@
                         ]
                     },
                     "blend": true,
-                    "blendDuration": 0.20000000298023224
+                    "blendDuration": 0.20000000298023224,
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 }
             ],
             "child": {

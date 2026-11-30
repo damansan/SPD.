@@ -58,6 +58,11 @@ void AnimationSystem::Update(
 			// 時間を進める
 			const ClipTimeStep step = AdvanceClipTime(animator, animation, elapsedTime);
 			
+			// どこまで進んだか
+			animator.normalizedTime = (animation.secondsLength > 0.0f)
+				? animator.animationTime / animation.secondsLength
+				: 0.0f;
+
 			// 今回再生した区間を残す
 			animator.stepFromTime = animator.clipStarted ? -1.0f : step.oldTime;
 			animator.stepToTime = step.newTime;
@@ -148,8 +153,13 @@ void AnimationSystem::EvaluatePose(entt::registry& registry)
 
 			const auto& animation = animations[animIndex];
 
+			// どこまで進んだか
+			animator.normalizedTime = (animation.secondsLength > 0.0f)
+				? animator.animationTime / animation.secondsLength
+				: 0.0f;
+
 			CalcBoneTransforms(
-				*skinned.model, animation, animator.animationTime,
+				*skinned.model, animation, animator.animationTime, 
 				skinned.localPositions, skinned.localRotations, skinned.localScales,
 				rootMotionNodeIndex);
 

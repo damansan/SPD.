@@ -518,6 +518,19 @@ void StudioStateParentCanvas::DrawLinkInspector(int linkId)
 	ImGui::BeginDisabled(!link->blend.enabled);
 	ImGui::DragFloat("Blend Duration", &link->blend.duration, 0.01f, 0.0f, 5.0f, "%.2f s");
 	ImGui::EndDisabled();
+
+	// Exit time
+	if (fromKey == StateMachineData::kEntryId)
+	{
+		ImGui::TextDisabled("Exit Time: Not used (Entry)");
+	}
+	else
+	{
+		ImGui::Checkbox("Has Exit Time", &link->exitTime.enabled);
+		ImGui::BeginDisabled(!link->exitTime.enabled);
+		ImGui::SliderFloat("Exit Time", &link->exitTime.time, 0.0f, 1.0f, "%.2f");
+		ImGui::EndDisabled();
+	}
 	ImGui::Spacing();
 
 	// 条件の状態

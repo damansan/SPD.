@@ -119,6 +119,7 @@ private:
 		ConditionGraph* condition = nullptr;
 		bool* always = nullptr;
 		BlendSetting* blend = nullptr;
+		ExitTimeSetting* exitTime = nullptr;
 	};
 
 	// リンクの設定の場所を探す

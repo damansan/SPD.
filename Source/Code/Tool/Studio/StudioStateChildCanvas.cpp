@@ -605,12 +605,17 @@ void StudioStateChildCanvas::DrawLinkInspector(int linkId)
 	bool& always = entryLink ? entryLink->always : clipLink->always;
 	ImGui::Checkbox("Always", &always);
 
-	// ブレンド
+	// ブレンドと Exit time
 	if (clipLink)
 	{
 		ImGui::Checkbox("Blend", &clipLink->blend.enabled);
 		ImGui::BeginDisabled(!clipLink->blend.enabled);
 		ImGui::DragFloat("Blend Duration", &clipLink->blend.duration, 0.01f, 0.0f, 5.0f, "%.2f s");
+		ImGui::EndDisabled();
+
+		ImGui::Checkbox("Has Exit Time", &clipLink->exitTime.enabled);
+		ImGui::BeginDisabled(!clipLink->exitTime.enabled);
+		ImGui::SliderFloat("Exit Time", &clipLink->exitTime.time, 0.0f, 1.0f, "%.2f");
 		ImGui::EndDisabled();
 	}
 	ImGui::Spacing();

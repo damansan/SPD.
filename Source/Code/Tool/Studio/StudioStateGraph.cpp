@@ -480,7 +480,7 @@ bool StudioStateGraph::ResolveLinkSettings(const ConditionTarget& target, LinkSe
 		// 親のリンク：条件、always、ブレンド
 		StateTransition* t = data.FindTransition(target.linkId);
 		if (!t) return false;
-		out = { &t->condition, &t->always, &t->blend };
+		out = { &t->condition, &t->always, &t->blend, &t->exitTime };
 		return true;
 	}
 
@@ -492,7 +492,7 @@ bool StudioStateGraph::ResolveLinkSettings(const ConditionTarget& target, LinkSe
 		for (auto& l : state->child.entryLinks)
 		{
 			if (l.id != target.linkId) continue;
-			out = { &l.condition, &l.always, nullptr };
+			out = { &l.condition, &l.always, nullptr, nullptr };
 			return true;
 		}
 		return false;
@@ -506,7 +506,7 @@ bool StudioStateGraph::ResolveLinkSettings(const ConditionTarget& target, LinkSe
 		for (auto& l : state->child.clipLinks)
 		{
 			if (l.id != target.linkId) continue;
-			out = { &l.condition, &l.always, &l.blend };
+			out = { &l.condition, &l.always, &l.blend, &l.exitTime };
 			return true;
 		}
 		return false;
@@ -548,8 +548,9 @@ void StudioStateGraph::CopyLinkSettings(const ConditionCopyRequest& request)
 	*dst.condition = *src.condition;
 	*dst.always = *src.always;
 
-	// ブレンドは、両方が持っているときだけ写す
+	// ブレンドと Exit time は、両方が持っているときだけ写す
 	if (src.blend && dst.blend) *dst.blend = *src.blend;
+	if (src.exitTime && dst.exitTime) *dst.exitTime = *src.exitTime;
 
 	// 写した先を条件ウィンドウで開いていれば、画面を付け直す
 	if (conditionTarget == request.target) conditionPointer = nullptr;

@@ -58,9 +58,13 @@ private:
 	// グラフを取得する (読み込めない・検証エラーの場合はnullptr)
 	const StateMachineData* Load(const std::string& path);
 
+	// Exit time まで進んだか
+	static bool IsExitTimeReached(const ExitTimeSetting& exitTime, const AnimatorComponent* animator);
+
 	// 条件が成立した最初の遷移を返す(優先度順)
 	static const StateTransition* FindPassedTransition(
-		const std::vector<StateTransition>& transitions, entt::registry& registry, entt::entity entity);
+		const std::vector<StateTransition>& transitions, const AnimatorComponent* animator,
+		entt::registry& registry, entt::entity entity);
 
 	// Stateに入る
 	static void EnterState(StateMachineComponent& sm, const StateNode& state, const StateTransition& via);

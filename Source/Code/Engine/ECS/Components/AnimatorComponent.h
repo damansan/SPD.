@@ -34,7 +34,9 @@ struct AnimatorComponent
         REFLECT_FIELD(float, playSpeed, (1.0f),  ("Play Speed", 0.0f, 3.0f))                 // 再生速度
         REFLECT_FIELD(bool,  loop,      (true),  ("Loop"))                                   // ループフラグ
         REFLECT_FIELD(bool,  isEnd,     (false), ("Is End",     0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // 再生終了フラグ
-
+        
+        REFLECT_FIELD(float, normalizedTime, (0.0f), ("Normalized Time", 0.0f, 1.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // 今のクリップがどこまで進んだか
+        
         // ブレンド関連
         REFLECT_FIELD(float, blendRate, (0.0f),  ("Blend Rate",  0.0f, 1.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // ブレンドの進み具合
         REFLECT_FIELD(bool, isBlending, (false), ("Is Blending", 0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // ブレンド中か

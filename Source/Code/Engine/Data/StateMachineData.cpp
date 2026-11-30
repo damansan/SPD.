@@ -49,6 +49,18 @@ namespace
 		blend.duration = j.value("blendDuration", 0.2f);
 	}
 
+	// 遷移できるようになる時刻の設定
+	void WriteExitTime(nlohmann::ordered_json& j, const ExitTimeSetting& exitTime)
+	{
+		j["exitTime"] = exitTime.enabled;
+		j["exitTimeValue"] = exitTime.time;
+	}
+	void ReadExitTime(const nlohmann::json& j, ExitTimeSetting& exitTime)
+	{
+		exitTime.enabled = j.value("exitTime", false);
+		exitTime.time = j.value("exitTimeValue", 0.0f);
+	}
+
 	// 遷移
 	nlohmann::ordered_json ToJson(const StateTransition& t)
 	{
@@ -57,6 +69,7 @@ namespace
 		j["to"] = t.toStateId;
 		WriteCommon(j, t.always, t.condition);
 		WriteBlend(j, t.blend);
+		WriteExitTime(j, t.exitTime);
 		return j;
 	}
 	StateTransition TransitionFromJson(const nlohmann::json& j)
@@ -66,6 +79,7 @@ namespace
 		t.toStateId = j.value("to", -1);
 		ReadCommon(j, t.always, t.condition);
 		ReadBlend(j, t.blend);
+		ReadExitTime(j, t.exitTime);
 		return t;
 	}
 
@@ -480,7 +494,15 @@ bool StateMachineData::Validate(const std::string& sourceName) const
 		{
 			if (blend.enabled && blend.duration <= 0.0f)
 			{
-				warning(what + " のブレンド時間が0以下です(ブレンドしない扱いになります)");
+				warning(what + " のブレンド時間が0以下です");
+			}
+		};
+
+	auto checkExitTime = [&](const ExitTimeSetting& exitTime, const std::string& what)
+		{
+			if (exitTime.enabled && (exitTime.time < 0.0f || exitTime.time > 1.0f))
+			{
+				warning(what + " の Exit time が0～1の外です");
 			}
 		};
 
@@ -493,9 +515,17 @@ bool StateMachineData::Validate(const std::string& sourceName) const
 			}
 			checkCommon(t.always, t.condition, what);
 			checkBlend(t.blend, what);
+			checkExitTime(t.exitTime, what);
 		};
 
-	for (const auto& t : entry.transitions) checkTransition(t, "Entry");
+	for (const auto& t : entry.transitions)
+	{
+		checkTransition(t, "Entry");
+		if (t.exitTime.enabled)
+		{
+			warning("Entry の遷移(ID " + std::to_string(t.id) + ") の Exit time は使われません");
+		}
+	}
 	for (const auto& s : states)
 	{
 		for (const auto& t : s.transitions) checkTransition(t, "「" + s.name + "」");
@@ -558,10 +588,11 @@ bool StateMachineData::Validate(const std::string& sourceName) const
 			}
 			checkCommon(l.always, l.condition, what);
 			checkBlend(l.blend, what);
+			checkExitTime(l.exitTime, what);
 		}
 	}
 
-	return errorCount == 0;
+	return errorCount == 0; 
 }
 
 // JSON
@@ -624,6 +655,7 @@ nlohmann::ordered_json StateMachineData::ToJson() const
 			jl["to"] = l.toClipId;
 			WriteCommon(jl, l.always, l.condition);
 			WriteBlend(jl, l.blend);
+			WriteExitTime(jl, l.exitTime);
 			jc["clipLinks"].push_back(jl);
 		}
 
@@ -728,6 +760,7 @@ bool StateMachineData::FromJson(const nlohmann::json& j, const std::string& sour
 						l.toClipId = jl.value("to", -1);
 						ReadCommon(jl, l.always, l.condition);
 						ReadBlend(jl, l.blend);
+						ReadExitTime(jl, l.exitTime);
 						s.child.clipLinks.push_back(l);
 					}
 				}

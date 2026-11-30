@@ -16,7 +16,14 @@ struct EditorPosition
 struct BlendSetting
 {
 	bool enabled = true;   // ブレンドするか
-	float duration = 0.2f; // ブレンドの秒数(enabledがfalseなら使わない)
+	float duration = 0.2f; // ブレンドの秒数
+};
+
+// 遷移できるようになる時刻の設定
+struct ExitTimeSetting
+{
+	bool  enabled = false; // 再生が進むまで待つか
+	float time = 0.0f;     // 今のクリップがこの割合まで進んだら、条件を見始める
 };
 
 // 親階層 : 遷移(State → State)
@@ -26,6 +33,7 @@ struct StateTransition
 	int toStateId = -1;
 	bool always = false; // trueなら条件に関係なく成立する
 	BlendSetting blend;
+	ExitTimeSetting exitTime;
 	ConditionGraph condition;
 };
 
@@ -58,6 +66,7 @@ struct ClipLink
 	int toClipId = -1;
 	bool always = false;
 	BlendSetting blend;
+	ExitTimeSetting exitTime;
 	ConditionGraph condition;
 };
 

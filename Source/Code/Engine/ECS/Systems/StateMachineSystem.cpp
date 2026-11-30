@@ -38,12 +38,23 @@ const StateMachineData* StateMachineSystem::Load(const std::string& path)
 	return &loaded.data;
 }
 
+// Exit time まで進んだか
+bool StateMachineSystem::IsExitTimeReached(const ExitTimeSetting& exitTime, const AnimatorComponent* animator)
+{
+	if (!exitTime.enabled || !animator) return true;
+	return animator->normalizedTime >= exitTime.time;
+}
+
 // 条件が成立した最初の遷移を返す(優先度順)
 const StateTransition* StateMachineSystem::FindPassedTransition(
-	const std::vector<StateTransition>& transitions, entt::registry& registry, entt::entity entity)
+	const std::vector<StateTransition>& transitions, const AnimatorComponent* animator,
+	entt::registry& registry, entt::entity entity)
 {
 	for (const auto& t : transitions)
 	{
+		// まだ Exit time まで進んでいないなら、このリンクは飛ばす
+		if (!IsExitTimeReached(t.exitTime, animator)) continue;
+
 		if (t.always || ConditionGraphEvaluator::Evaluate(t.condition, registry, entity))
 		{
 			return &t;
@@ -72,6 +83,7 @@ void StateMachineSystem::UpdateState(entt::registry& registry)
 	{
 		auto& sm = view.get<StateMachineComponent>(entity);
 		const auto& skinned = view.get<SkinnedMeshComponent>(entity);
+		const auto* animator = registry.try_get<AnimatorComponent>(entity);
 
 		sm.enteredThisFrame = false;
 
@@ -90,7 +102,8 @@ void StateMachineSystem::UpdateState(entt::registry& registry)
 			// このエンティティを処理するSystemが使うStateが、グラフにあるかを確かめる
 			CheckRequiredStates(*data, graphPath, registry, entity);
 
-			const StateTransition* t = FindPassedTransition(data->entry.transitions, registry, entity);
+			// Entry の遷移は、まだ何も再生していないので Exit time を見ない
+			const StateTransition* t = FindPassedTransition(data->entry.transitions, nullptr, registry, entity);
 			if (!t) continue;
 
 			if (const StateNode* next = data->FindState(t->toStateId))
@@ -101,7 +114,7 @@ void StateMachineSystem::UpdateState(entt::registry& registry)
 		}
 
 		// 今のStateから出る遷移を、優先度順に調べる
-		const StateTransition* t = FindPassedTransition(current->transitions, registry, entity);
+		const StateTransition* t = FindPassedTransition(current->transitions, animator, registry, entity);
 		if (!t) continue;
 
 		if (const StateNode* next = data->FindState(t->toStateId))
@@ -166,6 +179,7 @@ void StateMachineSystem::UpdateAnimation(entt::registry& registry)
 		for (const auto& l : state->child.clipLinks)
 		{
 			if (l.fromClipId != sm.currentClipId) continue;
+			if (!IsExitTimeReached(l.exitTime, &animator)) continue;
 			if (!l.always && !ConditionGraphEvaluator::Evaluate(l.condition, registry, entity)) continue;
 
 			const ClipNode* clip = state->child.FindClip(l.toClipId);
@@ -226,6 +240,7 @@ void StateMachineSystem::PlayClip(AnimatorComponent& animator, const ClipNode& c
 	{
 		animator.currentAnimation = clip.clipName;
 		animator.animationTime = 0.0f;
+		animator.normalizedTime = 0.0f;
 		animator.isPlaying = true;
 		animator.clipStarted = true;
 		animator.isEnd = false;
@@ -244,6 +259,7 @@ void StateMachineSystem::PlayClip(AnimatorComponent& animator, const ClipNode& c
 
 	animator.currentAnimation = clip.clipName;
 	animator.animationTime = 0.0f;
+	animator.normalizedTime = 0.0f;
 	animator.isPlaying = true;
 	animator.clipStarted = true;
 	animator.isEnd = false;
