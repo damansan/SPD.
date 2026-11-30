@@ -43,25 +43,14 @@ std::shared_ptr<Model> ResourceManager::GetModel(ID3D11Device* device, const std
 	// アニメーションの編集設定を焼き込む
 	if (model->HasSkin())
 	{
-		// 無くて普通のファイルなので、無いときはログを出さない
-		const std::string editPath = AnimationEditData::GetFilePath(filename);
-		AnimationEditData editData = editCache.GetOrLoad(editPath,
-			[](AnimationEditData& data, const nlohmann::json& j) { data.FromJson(j); }, JsonMissingLog::Silent);
+		BakeAnimationEdit(*model, filename);
 
+		const std::string editPath = AnimationEditData::GetFilePath(filename);
 		if (editCache.GetStatus(editPath) == JsonFileStatus::Loaded)
 		{
 			Log(" アニメーション編集を読み込み: %s", LogPath(editPath).c_str());
 		}
-
-		// ルートノードが未設定なら、モデルから探す
-		if (editData.rootNodeName.empty())
-		{
-			editData.rootNodeName = AnimationEditBaker::FindDefaultRootNodeName(*model);
-		}
-
-		model->ApplyAnimationEdit(editData);
 	}
-
 	// キャッシュに登録
 	modelCache[filename] = model;
 
@@ -78,4 +67,45 @@ void ResourceManager::ReleaseModel(const std::string& filename)
 void ResourceManager::ReleaseAll()
 {
 	modelCache.clear();
+}
+
+// .animedit を読んで、モデルに焼き込む
+void ResourceManager::BakeAnimationEdit(Model& model, const std::string& filename)
+{
+	// 無くて普通のファイルなので、無いときはログを出さない
+	const std::string editPath = AnimationEditData::GetFilePath(filename);
+	AnimationEditData editData = editCache.GetOrLoad(editPath,
+		[](AnimationEditData& data, const nlohmann::json& j) { data.FromJson(j); }, JsonMissingLog::Silent);
+
+	// ルートノードが未設定なら、モデルから探す
+	if (editData.rootNodeName.empty())
+	{
+		editData.rootNodeName = AnimationEditBaker::FindDefaultRootNodeName(model);
+	}
+
+	model.ApplyAnimationEdit(editData);
+
+	// どの番号の内容で焼き込んだかを覚えておく
+	bakedEditGeneration[filename] = editCache.GetGeneration(editPath);
+}
+
+// .animedit が更新されたモデルを、焼き込み直す(フレームの最初に呼ぶ)
+void ResourceManager::ReloadChangedAnimationEdits()
+{
+	for (auto& [filename, model] : modelCache)
+	{
+		if (!model || !model->HasSkin()) continue;
+
+		// 読む(ファイルが更新されていれば、ここで読み直される)
+		const std::string editPath = AnimationEditData::GetFilePath(filename);
+		editCache.GetOrLoad(editPath,
+			[](AnimationEditData& data, const nlohmann::json& j) { data.FromJson(j); }, JsonMissingLog::Silent);
+
+		// 前に焼き込んだときと同じ内容なら、何もしない
+		auto it = bakedEditGeneration.find(filename);
+		if (it != bakedEditGeneration.end() && it->second == editCache.GetGeneration(editPath)) continue;
+
+		BakeAnimationEdit(*model, filename);
+		Log(" アニメーション編集を読み直し: %s", LogPath(editPath).c_str());
+	}
 }

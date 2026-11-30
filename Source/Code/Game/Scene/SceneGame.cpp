@@ -89,6 +89,12 @@ void SceneGame::Update(float elapsedTime, const SceneContext& context)
 	// デモ更新
 	waveDemo.Update(elapsedTime);
 
+	// .animedit が更新されていれば、アニメーションを焼き込み直す
+	{
+		ZoneScopedN("ReloadAnimationEdits");
+		context.resourceManager->ReloadChangedAnimationEdits();
+	}
+
 	// PhysX更新
 	{
 		ZoneScopedN("UpdatePhysX");

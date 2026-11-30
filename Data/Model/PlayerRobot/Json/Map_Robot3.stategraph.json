@@ -174,8 +174,8 @@
                     },
                     "blend": true,
                     "blendDuration": 0.20000000298023224,
-                    "exitTime": true,
-                    "exitTimeValue": 0.30000001192092896
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 }
             ],
             "child": {
@@ -280,13 +280,13 @@
                         },
                         {
                             "x": 80.0,
-                            "y": 480.0,
-                            "entry": 220
+                            "y": 352.0,
+                            "entry": 12
                         },
                         {
                             "x": 80.0,
-                            "y": 352.0,
-                            "entry": 12
+                            "y": 480.0,
+                            "entry": 220
                         },
                         {
                             "x": 80.0,
@@ -552,8 +552,8 @@
                     },
                     "blend": true,
                     "blendDuration": 0.20000000298023224,
-                    "exitTime": true,
-                    "exitTimeValue": 0.44999998807907104
+                    "exitTime": false,
+                    "exitTimeValue": 0.0
                 }
             ],
             "child": {
@@ -1177,13 +1177,13 @@
                         },
                         {
                             "x": 48.0,
-                            "y": 272.0,
-                            "entry": 238
+                            "y": 208.0,
+                            "entry": 190
                         },
                         {
                             "x": 48.0,
-                            "y": 208.0,
-                            "entry": 190
+                            "y": 272.0,
+                            "entry": 238
                         }
                     ]
                 }

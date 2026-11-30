@@ -30,9 +30,18 @@ public:
     // 全キャッシュ削除
     void ReleaseAll();
 
+    // .animedit が更新されたモデルを、焼き込み直す
+    void ReloadChangedAnimationEdits();
+
 private:
+    // .animedit を読んで、モデルに焼き込む
+    void BakeAnimationEdit(Model& model, const std::string& filename);
+
     // モデルキャッシュ
     std::unordered_map<std::string, std::shared_ptr<Model>> modelCache;
     // アニメーション編集
     JsonFileCache<AnimationEditData> editCache;
+    // モデルごとに、最後に焼き込んだ .animedit の番号
+    std::unordered_map<std::string, int> bakedEditGeneration;
+
 };

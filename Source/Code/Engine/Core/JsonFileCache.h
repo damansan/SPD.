@@ -43,6 +43,13 @@ public:
 		return (it != cache.end()) ? it->second.status : JsonFileStatus::Missing;
 	}
 
+	// 中身が変わるたびに増える番号
+	int GetGeneration(const std::string& path) const
+	{
+		auto it = cache.find(path);
+		return (it != cache.end()) ? it->second.generation : 0;
+	}
+
 	// 書く
 	bool Save(const std::string& path, const T& data, const SaveFunc& saveFunc)
 	{
@@ -82,6 +89,7 @@ public:
 		entry.lastWriteTime = fs::last_write_time(path, ec);
 		entry.exists = !ec;
 		entry.status = JsonFileStatus::Loaded;
+		entry.generation = nextGeneration++;
 		return true;
 	}
 
@@ -92,6 +100,7 @@ private:
 		std::filesystem::file_time_type lastWriteTime;
 		bool exists = false;                             // 読んだときにファイルがあったか
 		JsonFileStatus status = JsonFileStatus::Missing; // 読んだ結果
+		int generation = 0;                              // 中身が変わるたびに増える番号
 	};
 
 	// キャッシュから探す。ファイルの状態が変わっていれば読み直す
@@ -119,6 +128,7 @@ private:
 		Entry& entry = cache.try_emplace(path).first->second;
 		entry.lastWriteTime = writeTime;
 		entry.exists = exists;
+		entry.generation = nextGeneration++;
 
 		// 状態が変わったときだけここに来るので、ログは1回だけ出る
 		if (!exists)
@@ -158,4 +168,7 @@ private:
 	}
 
 	std::unordered_map<std::string, Entry> cache;
+
+	// 次に付ける番号
+	int nextGeneration = 1;
 };
