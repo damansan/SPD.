@@ -1,4 +1,5 @@
 ﻿#include "AnimationSystem.h"
+#include <cmath>
 #include "tracy/Tracy.hpp"
 #include "Engine/Resource/SkeletonUtils.h"
 #include "Engine/ECS/Components/TransformComponent.h"
@@ -32,26 +33,15 @@ void AnimationSystem::Update(
 				animator.stepFromTime = animator.animationTime;
 				animator.stepToTime = animator.animationTime;
 				animator.stepWrapped = false;
+
+				// ポーズが動いていないので、次に切り替えたときの差の速さは0にする
+				animator.lastElapsedTime = 0.0f;
 				return;
 			}
 
-			// 遷移した直後なら、前のフレームの最終ポーズを「混ぜる元」として保存する
-			if (animator.blendSnapshotPending)
-			{
-				animator.blendSnapshotPending = false;
-
-				if (skinned.localPositions.empty())
-				{
-					// まだ一度もポーズを作っていないので、混ぜる元が無い
-					animator.isBlending = false;
-				}
-				else
-				{
-					animator.blendFromPositions = skinned.localPositions;
-					animator.blendFromRotations = skinned.localRotations;
-					animator.blendFromScales = skinned.localScales;
-				}
-			}
+			// 遷移した直後か(今のポーズを作った後で、直前のポーズとの差を求める)
+			const bool beginBlend = animator.blendSnapshotPending;
+			animator.blendSnapshotPending = false;
 
 			const auto& animations = skinned.model->GetPlaybackAnimations(animator.usePreview);
 			if (animations.empty()) return;
@@ -97,11 +87,25 @@ void AnimationSystem::Update(
 				velocity.writeY = animator.useRootMotionY;
 			}
 
-			// クロスフェード
+			// Inertialization：遷移した直後なら差を求め、ブレンド中は差を足す
 			if (animator.isBlending)
 			{
-				UpdateCrossfade(animator, skinned, elapsedTime);
+				if (beginBlend)
+				{
+					BeginInertialization(animator, skinned);
+				}
+				if (animator.isBlending)
+				{
+					ApplyInertialization(animator, skinned, elapsedTime);
+				}
 			}
+
+			// 今回出したポーズを控える(IK を掛ける前。次の遷移で差を求めるのに使う)
+			animator.prevPosePositions.swap(animator.lastPosePositions);
+			animator.prevPoseRotations.swap(animator.lastPoseRotations);
+			animator.lastPosePositions = skinned.localPositions;
+			animator.lastPoseRotations = skinned.localRotations;
+			animator.lastElapsedTime = elapsedTime;
 
 			// 速度を書く
 			if (velocity.valid && movement)
@@ -218,31 +222,199 @@ DirectX::XMFLOAT3 AnimationSystem::ToWorldVelocity(const DirectX::XMFLOAT3& loca
 		worldDelta.z / elapsedTime };
 }
 
-// クロスフェード：保存したポーズから、今のポーズへ混ぜる
-void AnimationSystem::UpdateCrossfade(AnimatorComponent& animator, SkinnedMeshComponent& skinned, float elapsedTime)
+
+// 差が0へ減っていく曲線を作る
+InertialCurve AnimationSystem::MakeInertialCurve(float x0, float v0, float duration)
 {
-	// 混ぜる元のポーズと、今のポーズのボーン数が違う場合は、混ぜるのをやめる
-	if (animator.blendFromPositions.size() != skinned.localPositions.size())
+	InertialCurve curve;
+
+	// 差が無い・時間が無いなら、ずっと0の曲線にする
+	if (x0 <= 0.0f || duration <= 0.0f)
+	{
+		return curve;
+	}
+
+	// 差を広げる向きの速さは使わない
+	v0 = (std::min)(v0, 0.0f);
+
+	// 縮める向きに速すぎるときは、0を越えないように時間を縮める
+	if (v0 < 0.0f)
+	{
+		duration = (std::min)(duration, -5.0f * x0 / v0);
+	}
+
+	const float t1 = duration;
+	const float t1_2 = t1 * t1;
+	const float t1_3 = t1_2 * t1;
+	const float t1_4 = t1_3 * t1;
+	const float t1_5 = t1_4 * t1;
+
+	// 始まりの加速度
+	const float a0 = (std::max)(0.0f, (-8.0f * v0 * t1 - 20.0f * x0) / t1_2);
+
+	curve.x0 = x0;
+	curve.v0 = v0;
+	curve.a0 = a0;
+	curve.duration = duration;
+
+	// 終わりで「値0・傾き0・加速度0」になる係数
+	curve.A = -(a0 * t1_2 + 6.0f * v0 * t1 + 12.0f * x0) / (2.0f * t1_5);
+	curve.B = (3.0f * a0 * t1_2 + 16.0f * v0 * t1 + 30.0f * x0) / (2.0f * t1_4);
+	curve.C = -(3.0f * a0 * t1_2 + 12.0f * v0 * t1 + 20.0f * x0) / (2.0f * t1_3);
+
+	return curve;
+}
+
+// 経過時間 t での差を求める
+float AnimationSystem::EvaluateInertialCurve(const InertialCurve& curve, float t)
+{
+	if (curve.x0 <= 0.0f || t >= curve.duration)
+	{
+		return 0.0f;
+	}
+
+	const float t2 = t * t;
+	const float t3 = t2 * t;
+	const float t4 = t3 * t;
+	const float t5 = t4 * t;
+
+	const float x = curve.A * t5 + curve.B * t4 + curve.C * t3
+		+ 0.5f * curve.a0 * t2 + curve.v0 * t + curve.x0;
+
+	// 計算の誤差で、わずかに0を下回るのを防ぐ
+	return (std::max)(0.0f, x);
+}
+
+// 直前に出したポーズと、今のポーズの差を求める
+void AnimationSystem::BeginInertialization(AnimatorComponent& animator, const SkinnedMeshComponent& skinned)
+{
+	const size_t count = skinned.localPositions.size();
+
+	// 直前に出したポーズが無い、またはボーン数が違うなら、差を使わない
+	if (animator.lastPosePositions.size() != count || animator.lastPoseRotations.size() != count)
 	{
 		animator.isBlending = false;
 		return;
 	}
 
-	// 進み具合を進める
-	animator.blendRate += (animator.blendTime > 0.0f) ? (elapsedTime / animator.blendTime) : 1.0f;
+	// 2フレーム前のポーズがあれば、差の速さも求める
+	const bool hasPrev =
+		animator.prevPosePositions.size() == count &&
+		animator.prevPoseRotations.size() == count &&
+		animator.lastElapsedTime > 0.0f;
 
-	// 進み具合は一定の速さで進め、混ぜる割合にだけ緩急を付ける
-	const float linear = std::clamp(animator.blendRate, 0.0f, 1.0f);
-	const float rate = linear * linear * (3.0f - 2.0f * linear);
-	
-	// 混ぜる元 → 今のポーズ
-	BlendPoses(
-		animator.blendFromPositions, animator.blendFromRotations, animator.blendFromScales,
-		skinned.localPositions, skinned.localRotations, skinned.localScales,
-		rate,
-		skinned.localPositions, skinned.localRotations, skinned.localScales);
+	animator.inertialOffsets.resize(count);
+	animator.blendElapsed = 0.0f;
 
-	if (animator.blendRate >= 1.0f)
+	for (size_t i = 0; i < count; i++)
+	{
+		InertialBoneOffset& offset = animator.inertialOffsets[i];
+
+		// 位置：差のベクトルを「向き」と「長さ」に分ける
+		const DirectX::XMVECTOR target = DirectX::XMLoadFloat3(&skinned.localPositions[i]);
+		const DirectX::XMVECTOR diff = DirectX::XMVectorSubtract(DirectX::XMLoadFloat3(&animator.lastPosePositions[i]), target);
+		const float length = DirectX::XMVectorGetX(DirectX::XMVector3Length(diff));
+
+		if (length > 1.0e-6f)
+		{
+			const DirectX::XMVECTOR dir = DirectX::XMVectorScale(diff, 1.0f / length);
+			DirectX::XMStoreFloat3(&offset.positionDir, dir);
+
+			// 2フレーム前の差を、同じ向きに投影して比べる
+			float speed = 0.0f;
+			if (hasPrev)
+			{
+				const DirectX::XMVECTOR prevDiff = DirectX::XMVectorSubtract(DirectX::XMLoadFloat3(&animator.prevPosePositions[i]), target);
+				const float prevLength = DirectX::XMVectorGetX(DirectX::XMVector3Dot(prevDiff, dir));
+				speed = (length - prevLength) / animator.lastElapsedTime;
+			}
+			offset.position = MakeInertialCurve(length, speed, animator.blendTime);
+		}
+		else
+		{
+			offset.position = InertialCurve{};
+		}
+
+		// 回転：差のクォータニオンを「軸」と「角度」に分ける
+		const DirectX::XMVECTOR targetRot = DirectX::XMLoadFloat4(&skinned.localRotations[i]);
+		const DirectX::XMVECTOR targetInv = DirectX::XMQuaternionInverse(targetRot);
+
+		// 差 = 直前 × 今の逆
+		DirectX::XMFLOAT4 q;
+		DirectX::XMStoreFloat4(&q, DirectX::XMQuaternionMultiply(targetInv, DirectX::XMLoadFloat4(&animator.lastPoseRotations[i])));
+
+		// 遠回りにならないように、w を正にそろえる
+		if (q.w < 0.0f) { q.x = -q.x; q.y = -q.y; q.z = -q.z; q.w = -q.w; }
+
+		const float sinHalf = sqrtf(q.x * q.x + q.y * q.y + q.z * q.z);
+		const float angle = 2.0f * atan2f(sinHalf, q.w);
+
+		if (sinHalf > 1.0e-6f)
+		{
+			const DirectX::XMFLOAT3 axis{ q.x / sinHalf, q.y / sinHalf, q.z / sinHalf };
+			offset.rotationAxis = axis;
+
+			// 2フレーム前の差を、同じ軸まわりの角度に直して比べる
+			float speed = 0.0f;
+			if (hasPrev)
+			{
+				DirectX::XMFLOAT4 p;
+				DirectX::XMStoreFloat4(&p, DirectX::XMQuaternionMultiply(targetInv, DirectX::XMLoadFloat4(&animator.prevPoseRotations[i])));
+				if (p.w < 0.0f) { p.x = -p.x; p.y = -p.y; p.z = -p.z; p.w = -p.w; }
+
+				const float prevAngle = 2.0f * atan2f(p.x * axis.x + p.y * axis.y + p.z * axis.z, p.w);
+				speed = (angle - prevAngle) / animator.lastElapsedTime;
+			}
+			offset.rotation = MakeInertialCurve(angle, speed, animator.blendTime);
+		}
+		else
+		{
+			offset.rotation = InertialCurve{};
+		}
+	}
+}
+
+// 今のポーズに、経過時間ぶん減った差を足す
+void AnimationSystem::ApplyInertialization(AnimatorComponent& animator, SkinnedMeshComponent& skinned, float elapsedTime)
+{
+	const size_t count = skinned.localPositions.size();
+	if (animator.inertialOffsets.size() != count)
+	{
+		animator.isBlending = false;
+		return;
+	}
+
+	animator.blendElapsed += elapsedTime;
+	const float t = animator.blendElapsed;
+
+	for (size_t i = 0; i < count; i++)
+	{
+		const InertialBoneOffset& offset = animator.inertialOffsets[i];
+
+		// 位置：今の位置 ＋ 向き × 減った長さ
+		const float length = EvaluateInertialCurve(offset.position, t);
+		if (length > 0.0f)
+		{
+			DirectX::XMStoreFloat3(&skinned.localPositions[i],
+				DirectX::XMVectorAdd(
+					DirectX::XMLoadFloat3(&skinned.localPositions[i]),
+					DirectX::XMVectorScale(DirectX::XMLoadFloat3(&offset.positionDir), length)));
+		}
+
+		// 回転：減った角度の差 × 今の回転
+		const float angle = EvaluateInertialCurve(offset.rotation, t);
+		if (angle > 0.0f)
+		{
+			const DirectX::XMVECTOR diffRot = DirectX::XMQuaternionRotationNormal(DirectX::XMLoadFloat3(&offset.rotationAxis), angle);
+			DirectX::XMStoreFloat4(&skinned.localRotations[i],
+				DirectX::XMQuaternionNormalize(
+					DirectX::XMQuaternionMultiply(DirectX::XMLoadFloat4(&skinned.localRotations[i]), diffRot)));
+		}
+	}
+
+	// 進み具合(Inspector で確かめる用)
+	animator.blendRate = (animator.blendTime > 0.0f) ? (std::min)(1.0f, t / animator.blendTime) : 1.0f;
+	if (t >= animator.blendTime)
 	{
 		animator.isBlending = false;
 	}

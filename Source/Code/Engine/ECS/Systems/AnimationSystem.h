@@ -44,9 +44,17 @@ private:
 	// ルートモーションのローカルの移動量を、ワールドの速度に変換する
 	static DirectX::XMFLOAT3 ToWorldVelocity(const DirectX::XMFLOAT3& localDelta, const TransformComponent& transform, float elapsedTime, bool useY);
 
-	// クロスフェード：保存したポーズから、今のポーズへ混ぜる
-	static void UpdateCrossfade(AnimatorComponent& animator, SkinnedMeshComponent& skinned, float elapsedTime);
+	// 差が0へ減っていく曲線を作る
+	static InertialCurve MakeInertialCurve(float x0, float v0, float duration);
 
+	// 経過時間 t での差を求める
+	static float EvaluateInertialCurve(const InertialCurve& curve, float t);
+
+	// 直前に出したポーズと、今のポーズの差を求める
+	static void BeginInertialization(AnimatorComponent& animator, const SkinnedMeshComponent& skinned);
+
+	// 今のポーズに、経過時間ぶん減った差を足す
+	static void ApplyInertialization(AnimatorComponent& animator, SkinnedMeshComponent& skinned, float elapsedTime);
 
 	// キーフレーム補間（位置）
 	static DirectX::XMFLOAT3 InterpolatePosition(

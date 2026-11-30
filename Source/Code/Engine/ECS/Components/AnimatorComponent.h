@@ -1,7 +1,30 @@
 ﻿#pragma once
 #include <string>
+#include <vector>
 #include <DirectXMath.h>
 #include "Engine/ECS/Reflect.h"
+
+// 差が0へ減っていく曲線
+struct InertialCurve
+{
+    float x0 = 0.0f;       // 始まりの差
+    float v0 = 0.0f;       // 始まりの差の速さ
+    float a0 = 0.0f;       // 始まりの差の加速度
+    float A = 0.0f;        // 5次の係数
+    float B = 0.0f;        // 4次の係数
+    float C = 0.0f;        // 3次の係数
+    float duration = 0.0f; // 0になるまでの秒数
+};
+
+// 1本のボーンの差
+struct InertialBoneOffset
+{
+    DirectX::XMFLOAT3 positionDir{ 0.0f, 0.0f, 0.0f };  // 位置の差の向き
+    InertialCurve     position;                         // 位置の差の長さ
+    DirectX::XMFLOAT3 rotationAxis{ 0.0f, 1.0f, 0.0f }; // 回転の差の軸
+    InertialCurve     rotation;                         // 回転の差の角度
+};
+
 
 struct AnimatorComponent
 {
@@ -37,14 +60,20 @@ struct AnimatorComponent
     bool  clipStarted{ true };   // クリップを頭から再生し始めたばかりか
     
     // ブレンド関連
-    float blendTime{ 0.0f };              // ブレンドにかける時間
-    bool  blendSnapshotPending{ false };  // 次の更新で、前のフレームの最終ポーズを保存するか
-    
-    // 混ぜる元のポーズ
-    std::vector<DirectX::XMFLOAT3> blendFromPositions;
-    std::vector<DirectX::XMFLOAT4> blendFromRotations;
-    std::vector<DirectX::XMFLOAT3> blendFromScales;
+    float blendTime{ 0.0f };              // 差を0にするまでの秒数
+    bool  blendSnapshotPending{ false };  // 次の更新で、直前に出したポーズとの差を求めるか
+    float blendElapsed{ 0.0f };           // 差を求めてからの経過時間
 
+    // ボーンごとの差
+    std::vector<InertialBoneOffset> inertialOffsets;
+
+    // AnimationSystem が直前に出したポーズ
+    std::vector<DirectX::XMFLOAT3> lastPosePositions; // 1フレーム前
+    std::vector<DirectX::XMFLOAT4> lastPoseRotations;
+    std::vector<DirectX::XMFLOAT3> prevPosePositions; // 2フレーム前
+    std::vector<DirectX::XMFLOAT4> prevPoseRotations;
+    float lastElapsedTime{ 0.0f };                    // 1フレーム前の経過時間
+    
     // ルートモーション関連
     DirectX::XMFLOAT3 rootMotionDelta{ 0.0f, 0.0f, 0.0f }; // ルートモーション移動量
 
