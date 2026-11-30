@@ -14,11 +14,6 @@
         },
         {
             "name": "Map_Robot3",
-            "overrides": {
-                "PlayerSlideComponent": {
-                    "heightScale": 0.10000000149011612
-                }
-            },
             "prefab": "Data/Prefab/Player/Map_Robot3.prefab.json"
         },
         {
@@ -846,6 +841,210 @@
                 }
             },
             "name": "Scifi-Building_08"
+        },
+        {
+            "components": {
+                "CategoryComponent": {
+                    "category": "None"
+                },
+                "MaterialComponent": {
+                    "shadingModel": "Grid"
+                },
+                "MeshComponent": {
+                    "modelPath": "Data/Model/UEdefault/Cube.glb"
+                },
+                "PhysicsBodyTypeComponent": {
+                    "type": "Static"
+                },
+                "TransformComponent": {
+                    "position": [
+                        -89.61604309082031,
+                        -2.0,
+                        10.159932136535645
+                    ],
+                    "rotation": [
+                        0.0,
+                        4.363322734832764,
+                        0.0
+                    ],
+                    "scale": [
+                        50.0,
+                        1.0,
+                        50.0
+                    ]
+                }
+            },
+            "name": "Test_Floor1"
+        },
+        {
+            "components": {
+                "CategoryComponent": {
+                    "category": "None"
+                },
+                "MaterialComponent": {
+                    "shadingModel": "Grid"
+                },
+                "MeshComponent": {
+                    "modelPath": "Data/Model/UEdefault/Cube.glb"
+                },
+                "PhysicsBodyTypeComponent": {
+                    "type": "Static"
+                },
+                "TransformComponent": {
+                    "position": [
+                        -58.73419189453125,
+                        -1.0,
+                        35.59397506713867
+                    ],
+                    "rotation": [
+                        0.0,
+                        4.363323211669922,
+                        0.0
+                    ],
+                    "scale": [
+                        20.0,
+                        7.0,
+                        1.0
+                    ]
+                }
+            },
+            "name": "Test_Wall1"
+        },
+        {
+            "components": {
+                "CategoryComponent": {
+                    "category": "None"
+                },
+                "MaterialComponent": {
+                    "shadingModel": "Grid"
+                },
+                "MeshComponent": {
+                    "modelPath": "Data/Model/UEdefault/Cube.glb"
+                },
+                "PhysicsBodyTypeComponent": {
+                    "type": "Static"
+                },
+                "TransformComponent": {
+                    "position": [
+                        -51.69274139404297,
+                        -1.0,
+                        30.281896591186523
+                    ],
+                    "rotation": [
+                        0.0,
+                        4.363322734832764,
+                        0.0
+                    ],
+                    "scale": [
+                        35.0,
+                        7.0,
+                        1.0
+                    ]
+                }
+            },
+            "name": "Test_Wall2"
+        },
+        {
+            "components": {
+                "CategoryComponent": {
+                    "category": "None"
+                },
+                "MaterialComponent": {
+                    "shadingModel": "Grid"
+                },
+                "MeshComponent": {
+                    "modelPath": "Data/Model/UEdefault/Cube.glb"
+                },
+                "PhysicsBodyTypeComponent": {
+                    "type": "Static"
+                },
+                "TransformComponent": {
+                    "position": [
+                        -72.89236450195313,
+                        -1.0,
+                        64.67955780029297
+                    ],
+                    "rotation": [
+                        0.0,
+                        4.363322734832764,
+                        0.0
+                    ],
+                    "scale": [
+                        1.0,
+                        8.0,
+                        11.380000114440918
+                    ]
+                }
+            },
+            "name": "Test_Wall3"
+        },
+        {
+            "components": {
+                "CategoryComponent": {
+                    "category": "None"
+                },
+                "MaterialComponent": {
+                    "shadingModel": "Grid"
+                },
+                "MeshComponent": {
+                    "modelPath": "Data/Model/UEdefault/Cube.glb"
+                },
+                "PhysicsBodyTypeComponent": {
+                    "type": "Static"
+                },
+                "TransformComponent": {
+                    "position": [
+                        -81.66580963134766,
+                        0.20000000298023224,
+                        27.17031478881836
+                    ],
+                    "rotation": [
+                        0.0,
+                        4.363322734832764,
+                        0.0
+                    ],
+                    "scale": [
+                        3.0,
+                        3.0,
+                        5.0
+                    ]
+                }
+            },
+            "name": "Test_Hinder1"
+        },
+        {
+            "components": {
+                "CategoryComponent": {
+                    "category": "None"
+                },
+                "MaterialComponent": {
+                    "shadingModel": "Grid"
+                },
+                "MeshComponent": {
+                    "modelPath": "Data/Model/UEdefault/Cube.glb"
+                },
+                "PhysicsBodyTypeComponent": {
+                    "type": "Static"
+                },
+                "TransformComponent": {
+                    "position": [
+                        -93.05741119384766,
+                        -2.0,
+                        30.921730041503906
+                    ],
+                    "rotation": [
+                        0.0,
+                        4.363322734832764,
+                        0.3490658402442932
+                    ],
+                    "scale": [
+                        20.0,
+                        1.0,
+                        6.0
+                    ]
+                }
+            },
+            "name": "Test_Ramp1"
         }
     ],
     "settings": {},
