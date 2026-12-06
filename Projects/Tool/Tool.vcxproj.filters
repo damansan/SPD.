@@ -127,6 +127,9 @@
     <Filter Include="Sources\Tool\Studio\StudioTimelineWidget">
       <UniqueIdentifier>{5b317cf6-606d-439c-8c2c-ffc9319ad8d7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Sources\Tool\Studio\StudioDistanceMatch">
+      <UniqueIdentifier>{7c006491-d61b-4009-a746-ce51e4c75777}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\External\imgui-docking\imgui.cpp">
@@ -252,6 +255,9 @@
     <ClCompile Include="..\..\Source\Code\Tool\Studio\StudioAnimationEditRootMotion.cpp">
       <Filter>Sources\Tool\Studio\StudioAnimationEdit</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Source\Code\Tool\Studio\StudioDistanceMatch.cpp">
+      <Filter>Sources\Tool\Studio\StudioDistanceMatch</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\Source\Code\Tool\NodeEditor\NodeEditorCanvas.h">
@@ -355,6 +361,9 @@
     </ClInclude>
     <ClInclude Include="..\..\Source\Code\Tool\Studio\StudioTimelineWidget.h">
       <Filter>Sources\Tool\Studio\StudioTimelineWidget</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Source\Code\Tool\Studio\StudioDistanceMatch.h">
+      <Filter>Sources\Tool\Studio\StudioDistanceMatch</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

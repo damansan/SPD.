@@ -16,6 +16,22 @@
             "trimEnd": -1.0,
             "sectionsXZ": [],
             "sectionsY": []
+        },
+        {
+            "clipName": "AS_CA_Walk_Start",
+            "yawOffsetDegrees": 0.0,
+            "trimStart": 0.0,
+            "trimEnd": 1.6000001430511475,
+            "sectionsXZ": [],
+            "sectionsY": []
+        },
+        {
+            "clipName": "AS_CA_Run_Start",
+            "yawOffsetDegrees": 0.0,
+            "trimStart": 0.0,
+            "trimEnd": 0.9000000357627869,
+            "sectionsXZ": [],
+            "sectionsY": []
         }
     ]
 }

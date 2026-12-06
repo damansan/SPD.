@@ -15,6 +15,7 @@
 #include "Engine/ECS/Components/AnimationSpeedComponent.h"
 #include "Engine/ECS/Components/StateMachineComponent.h"
 #include "Engine/ECS/Components/CharacterContactComponent.h"
+#include "Engine/ECS/Components/DistanceMatchComponent.h"
 
 void EngineComponents::Register()
 {
@@ -29,6 +30,7 @@ void EngineComponents::Register()
 	REGISTER_COMPONENT_TYPE(SequencerComponent, "Sequencer");
 	REGISTER_COMPONENT_TYPE(AnimationSpeedComponent, "Animation Speed");
 	REGISTER_COMPONENT_TYPE(StateMachineComponent, "State Machine");
+	REGISTER_COMPONENT_TYPE(DistanceMatchComponent, "Distance Match");
 
 	// 物理：種別(PhysicsBodyType)を代表として登録し、
 	// 外すときは種別ごとに付与された個別のコンポーネントもまとめて外す

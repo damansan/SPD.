@@ -2019,6 +2019,13 @@ public:
 		return (it != cache.end()) ? it->second.status : JsonFileStatus::Missing;
 	}
 
+	// 中身が変わるたびに増える番号
+	int GetGeneration(const std::string& path) const
+	{
+		auto it = cache.find(path);
+		return (it != cache.end()) ? it->second.generation : 0;
+	}
+
 	// 書く
 	bool Save(const std::string& path, const T& data, const SaveFunc& saveFunc)
 	{
@@ -2058,6 +2065,7 @@ public:
 		entry.lastWriteTime = fs::last_write_time(path, ec);
 		entry.exists = !ec;
 		entry.status = JsonFileStatus::Loaded;
+		entry.generation = nextGeneration++;
 		return true;
 	}
 
@@ -2068,6 +2076,7 @@ private:
 		std::filesystem::file_time_type lastWriteTime;
 		bool exists = false;                             // 読んだときにファイルがあったか
 		JsonFileStatus status = JsonFileStatus::Missing; // 読んだ結果
+		int generation = 0;                              // 中身が変わるたびに増える番号
 	};
 
 	// キャッシュから探す。ファイルの状態が変わっていれば読み直す
@@ -2095,6 +2104,7 @@ private:
 		Entry& entry = cache.try_emplace(path).first->second;
 		entry.lastWriteTime = writeTime;
 		entry.exists = exists;
+		entry.generation = nextGeneration++;
 
 		// 状態が変わったときだけここに来るので、ログは1回だけ出る
 		if (!exists)
@@ -2134,6 +2144,9 @@ private:
 	}
 
 	std::unordered_map<std::string, Entry> cache;
+
+	// 次に付ける番号
+	int nextGeneration = 1;
 };
 
 
@@ -3863,6 +3876,8 @@ enum class DataFileKind
 	StateGraph, // .stategraph.json
 	AnimEdit,   // .animedit.json
 	Sequencer,  // .sequencer.json
+	DistanceMatch, // .distmatch.json
+
 };
 
 // 種類ごとの拡張子
@@ -3875,6 +3890,8 @@ inline const char* GetDataFileExtension(DataFileKind kind)
 	case DataFileKind::StateGraph: return ".stategraph.json";
 	case DataFileKind::AnimEdit:   return ".animedit.json";
 	case DataFileKind::Sequencer:  return ".sequencer.json";
+	case DataFileKind::DistanceMatch: return ".distmatch.json";
+
 	default:                       return "";
 	}
 }
@@ -3894,6 +3911,8 @@ inline DataFileKind GetDataFileKind(const std::filesystem::path& path)
 		DataFileKind::StateGraph,
 		DataFileKind::AnimEdit,
 		DataFileKind::Sequencer,
+		DataFileKind::DistanceMatch,
+
 	};
 
 	for (DataFileKind kind : kinds)
@@ -3918,6 +3937,177 @@ inline std::string GetModelDataFilePath(const std::string& modelPath, DataFileKi
 	const std::filesystem::path result = p.parent_path() / "Json" / (p.stem().string() + GetDataFileExtension(kind));
 	return result.generic_string(); // 区切りは「/」にそろえる
 }
+
+
+===== DistanceMatchData.cpp =====
+Path: C:\Users\offri\Desktop\New-Library\Source\Code\Engine\Data\DistanceMatchData.cpp
+#include "DistanceMatchData.h"
+#include "Engine/Data/DataFileKind.h"
+#include <algorithm> 
+
+namespace
+{
+	// モードを文字列に
+	const char* ModeToString(DistanceMatchMode mode)
+	{
+		switch (mode)
+		{
+		case DistanceMatchMode::Stop: return "Stop";
+		default:                      return "Start";
+		}
+	}
+
+	// 文字列をモードに
+	DistanceMatchMode ModeFromString(const std::string& s)
+	{
+		if (s == "Stop") return DistanceMatchMode::Stop;
+		return DistanceMatchMode::Start;
+	}
+}
+
+// 指定したクリップの設定を探す
+DistanceMatchClipSetting* DistanceMatchData::Find(const std::string& clipName)
+{
+	for (auto& clip : clips)
+	{
+		if (clip.clipName == clipName) return &clip;
+	}
+	return nullptr;
+}
+const DistanceMatchClipSetting* DistanceMatchData::Find(const std::string& clipName) const
+{
+	for (const auto& clip : clips)
+	{
+		if (clip.clipName == clipName) return &clip;
+	}
+	return nullptr;
+}
+
+// 保存
+nlohmann::ordered_json DistanceMatchData::ToJson() const
+{
+	nlohmann::ordered_json j;
+	j["clips"] = nlohmann::json::array();
+
+	for (const auto& clip : clips)
+	{
+		nlohmann::ordered_json jc;
+		jc["clipName"] = clip.clipName;
+		jc["mode"] = ModeToString(clip.mode);
+		j["clips"].push_back(jc);
+	}
+
+	return j;
+}
+
+// 読み込み
+void DistanceMatchData::FromJson(const nlohmann::json& j)
+{
+	clips.clear();
+
+	if (!j.contains("clips")) return;
+
+	for (const auto& jc : j["clips"])
+	{
+		DistanceMatchClipSetting clip;
+		clip.clipName = jc.value("clipName", "");
+		clip.mode = ModeFromString(jc.value("mode", "Start"));
+		clips.push_back(clip);
+	}
+}
+
+// 頭から distance 進んだ時刻
+float DistanceCurve::TimeAtDistance(float distance) const
+{
+	if (!IsValid()) return 0.0f;
+
+	// 範囲外は端に寄せる
+	if (distance <= 0.0f)          return times.front();
+	if (distance >= totalDistance) return moveEndTime;
+
+	// distance 以上になる最初のキーを探す
+	const auto it = std::lower_bound(distances.begin(), distances.end(), distance);
+	const size_t i = (size_t)(it - distances.begin());
+
+	// 1つ前のキーとの間で線形補間する
+	const float d0 = distances[i - 1];
+	const float d1 = distances[i];
+	const float rate = (distance - d0) / (d1 - d0);
+	const float time = times[i - 1] + (times[i] - times[i - 1]) * rate;
+
+	// 移動の終わりより後には行かない
+	return (std::min)(time, moveEndTime);
+
+}
+
+// 移動の終わりまで残り remaining の時刻
+float DistanceCurve::TimeAtRemainingDistance(float remaining) const
+{
+	return TimeAtDistance(totalDistance - remaining);
+}
+
+// モデルパスから保存先のパスを組み立てる
+std::string DistanceMatchData::GetFilePath(const std::string& modelPath)
+{
+	return GetModelDataFilePath(modelPath, DataFileKind::DistanceMatch);
+}
+
+
+===== DistanceMatchData.h =====
+Path: C:\Users\offri\Desktop\New-Library\Source\Code\Engine\Data\DistanceMatchData.h
+#pragma once
+#include <string>
+#include <vector>
+#include <json.hpp>
+
+// どの距離で再生位置を決めるか
+enum class DistanceMatchMode
+{
+	Start,	// 動き出してから進んだ距離
+	Stop,	// 停止地点までの残り距離
+};
+
+// 1クリップ分の設定
+struct DistanceMatchClipSetting
+{
+	std::string       clipName;
+	DistanceMatchMode mode = DistanceMatchMode::Start;
+};
+
+// 1クリップ分の距離カーブ
+struct DistanceCurve
+{
+	std::vector<float> times;      // キーフレームの時刻
+	std::vector<float> distances;  // その時刻までの累計の道のり
+	float totalDistance = 0.0f;    // 最後まで進んだときの距離
+	float moveEndTime = 0.0f;    // 移動が終わった時刻
+
+	// 距離が入っているか
+	bool IsValid() const { return times.size() >= 2 && totalDistance > 0.0f; }
+
+	// 頭から distance 進んだ時刻
+	float TimeAtDistance(float distance) const;
+
+	// 移動の終わりまで残り remaining の時刻
+	float TimeAtRemainingDistance(float remaining) const;
+};
+
+// モデル1体分の設定をまとめたもの
+class DistanceMatchData
+{
+public:
+	std::vector<DistanceMatchClipSetting> clips;
+
+	// 指定したクリップの設定を探す
+	DistanceMatchClipSetting* Find(const std::string& clipName);
+	const DistanceMatchClipSetting* Find(const std::string& clipName) const;
+
+	nlohmann::ordered_json ToJson() const;
+	void FromJson(const nlohmann::json& j);
+
+	// モデルパスから保存先のパスを組み立てる
+	static std::string GetFilePath(const std::string& modelPath);
+};
 
 
 ===== SequencerData.cpp =====
@@ -5424,6 +5614,10 @@ struct AnimatorComponent
 
     // 速度カーブ
     float speedCurveMultiplier{ 1.0f };
+
+    // 再生位置の指定
+    bool  hasTimeOverride{ false }; // 今回は時間を進めず、timeOverride の時刻にするか
+    float timeOverride{ 0.0f };     // その時刻
 };
 
 
@@ -5587,6 +5781,30 @@ struct ControllerSettings
 	float leftTriggerReleaseThreshold = 0.3f;
 	float rightTriggerPressThreshold = 0.5f;
 	float rightTriggerReleaseThreshold = 0.3f;
+};
+
+
+===== DistanceMatchComponent.h =====
+Path: C:\Users\offri\Desktop\New-Library\Source\Code\Engine\ECS\Components\DistanceMatchComponent.h
+#pragma once
+#include <DirectXMath.h>
+#include "Engine/ECS/Reflect.h"
+
+// 距離合わせを使うエンティティに付ける
+struct DistanceMatchComponent
+{
+	REFLECT_BEGIN(DistanceMatchComponent, "Distance Match")
+
+		REFLECT_FIELD(bool, enabled, (true), ("Enabled")) // 使うか
+		REFLECT_FIELD(bool, active, (false), ("Active", 0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // 今のクリップで距離合わせをしているか
+		REFLECT_FIELD(float, traveledDistance, (0.0f), ("Traveled", 0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // クリップが始まってから進んだ距離
+		REFLECT_FIELD(float, matchedTime, (0.0f), ("Matched Time", 0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // 距離から逆引きした時刻
+
+		REFLECT_END()
+
+		// 前のフレームの位置
+		DirectX::XMFLOAT3 lastPosition{ 0.0f, 0.0f, 0.0f };
+	bool hasLastPosition{ false }; // lastPosition が入っているか
 };
 
 
@@ -6061,6 +6279,11 @@ void AnimationSystem::Update(
 		{
 			ZoneScopedN("AnimationSystem::Entity");
 
+			// 再生位置の指定は、このフレームだけ有効
+			const bool  hasTimeOverride = animator.hasTimeOverride;
+			const float timeOverride = animator.timeOverride;
+			animator.hasTimeOverride = false;
+
 			// モデルが無効なら何もしない
 			if (!skinned.model) return;
 
@@ -6097,8 +6320,10 @@ void AnimationSystem::Update(
 			const auto& animation = animations[animIndex];
 
 			// 時間を進める
-			const ClipTimeStep step = AdvanceClipTime(animator, animation, elapsedTime);
-			
+			const ClipTimeStep step = hasTimeOverride
+				? SetClipTime(animator, animation, timeOverride)
+				: AdvanceClipTime(animator, animation, elapsedTime);
+
 			// どこまで進んだか
 			animator.normalizedTime = (animation.secondsLength > 0.0f)
 				? animator.animationTime / animation.secondsLength
@@ -6107,7 +6332,7 @@ void AnimationSystem::Update(
 			// 今回再生した区間を残す
 			animator.stepFromTime = animator.clipStarted ? -1.0f : step.oldTime;
 			animator.stepToTime = step.newTime;
-			animator.stepWrapped = step.oldTime > step.newTime;
+			animator.stepWrapped = step.wrapped;
 			animator.clipStarted = false;
 
 			// ルートモーションの移動量
@@ -6240,6 +6465,7 @@ AnimationSystem::ClipTimeStep AnimationSystem::AdvanceClipTime(AnimatorComponent
 		{
 			animator.animationTime -= length;
 			animator.isEnd = false;
+			step.wrapped = true;
 		}
 	}
 	else
@@ -6254,6 +6480,31 @@ AnimationSystem::ClipTimeStep AnimationSystem::AdvanceClipTime(AnimatorComponent
 	}
 
 	step.newTime = animator.animationTime;
+	return step;
+}
+
+// 指定された時刻にする
+AnimationSystem::ClipTimeStep AnimationSystem::SetClipTime(AnimatorComponent& animator, const Model::Animation& animation, float time)
+{
+	const float length = animation.secondsLength;
+
+	ClipTimeStep step;
+	step.oldTime = animator.animationTime;
+
+	// 前にだけ進める。終わりは越えない
+	float newTime = (std::max)(time, animator.animationTime);
+	newTime = (std::min)(newTime, length);
+	animator.animationTime = newTime;
+
+	// 終わりに届いたら、時間で再生したときと同じく止める
+	if (!animator.loop && newTime >= length)
+	{
+		animator.isPlaying = false;
+		animator.isEnd = true;
+	}
+
+	step.newTime = newTime;
+	step.wrapped = false; // 指定でループすることは無い
 	return step;
 }
 
@@ -6747,6 +6998,8 @@ private:
 	{
 		float oldTime = 0.0f; // 進める前の時間
 		float newTime = 0.0f; // 進めた後の時間
+		bool  wrapped = false; // ループで頭に戻ったか
+
 	};
 
 	// ルートモーション由来の速度
@@ -6762,6 +7015,9 @@ private:
 
 	// クリップの時間を1フレーム分進める
 	static ClipTimeStep AdvanceClipTime(AnimatorComponent& animator, const Model::Animation& animation, float elapsedTime);
+	
+	// 指定された時刻にする
+	static ClipTimeStep SetClipTime(AnimatorComponent& animator, const Model::Animation& animation, float time); 
 
 	// ルートモーションのローカルの移動量を、ワールドの速度に変換する
 	static DirectX::XMFLOAT3 ToWorldVelocity(const DirectX::XMFLOAT3& localDelta, const TransformComponent& transform, float elapsedTime, bool useY);
@@ -7585,6 +7841,140 @@ private:
     // 設定値
     ControllerSettings settings;
 
+};
+
+
+===== DistanceMatchSystem.cpp =====
+Path: C:\Users\offri\Desktop\New-Library\Source\Code\Engine\ECS\Systems\DistanceMatchSystem.cpp
+#include "DistanceMatchSystem.h"
+
+#include "tracy/Tracy.hpp"
+#include "Engine/ECS/Components/SkinnedMeshComponent.h"
+#include "Engine/ECS/Components/AnimatorComponent.h"
+#include "Engine/ECS/Components/TransformComponent.h"
+#include "Engine/ECS/Components/DistanceMatchComponent.h"
+#include "Engine/Resource/DistanceCurveBuilder.h"
+
+#include <cmath>
+#include <algorithm>
+
+namespace
+{
+	// 1フレームでこれより大きく動いたら、ワープとみなして距離に足さない
+	constexpr float kTeleportDistance = 2.0f;
+
+	// 1フレームで進める量を、通常再生の何倍までにするか
+	constexpr float kMinPlayRate = 0.75f;
+	constexpr float kMaxPlayRate = 2.0f;
+}
+
+void DistanceMatchSystem::Update(entt::registry& registry, float elapsedTime)
+{
+	ZoneScoped;
+
+	auto view = registry.view<SkinnedMeshComponent, AnimatorComponent, TransformComponent, DistanceMatchComponent>();
+	for (auto entity : view)
+	{
+		auto& skinned = view.get<SkinnedMeshComponent>(entity);
+		auto& animator = view.get<AnimatorComponent>(entity);
+		auto& transform = view.get<TransformComponent>(entity);
+		auto& match = view.get<DistanceMatchComponent>(entity);
+
+		// ---- ここから下は、状態に関わらず毎フレーム行う ----
+
+		// このフレームで進んだ水平距離
+		float frameDistance = 0.0f;
+		if (match.hasLastPosition)
+		{
+			const float dx = transform.position.x - match.lastPosition.x;
+			const float dz = transform.position.z - match.lastPosition.z;
+			frameDistance = std::sqrt(dx * dx + dz * dz);
+			if (frameDistance > kTeleportDistance) frameDistance = 0.0f;
+		}
+		match.lastPosition = transform.position;
+		match.hasLastPosition = true;
+
+		// クリップが始まったら0から数え直す
+		match.traveledDistance = animator.clipStarted ? 0.0f : match.traveledDistance + frameDistance;
+
+		// 今のクリップで距離合わせをするかは、毎フレーム決め直す
+		match.active = false;
+
+		// ---- ここから下は、距離合わせをするときだけ ----
+
+		if (!match.enabled || !skinned.model || skinned.modelPath.empty()) continue;
+
+		// モデルごとの設定を読む(無いのが普通なのでログは出さない)
+		const DistanceMatchData& data = dataCache.GetOrLoad(DistanceMatchData::GetFilePath(skinned.modelPath),
+			[](DistanceMatchData& d, const nlohmann::json& j) { d.FromJson(j); }, JsonMissingLog::Silent);
+
+		const DistanceMatchClipSetting* setting = data.Find(animator.currentAnimation);
+
+		// 今は Start だけ(Stop は手順9)
+		if (!setting || setting->mode != DistanceMatchMode::Start) continue;
+
+		// 再生に使っているクリップを探す(AnimationSystem と同じ選び方)
+		const Model::Animation* animation = nullptr;
+		for (const auto& anim : skinned.model->GetPlaybackAnimations(animator.usePreview))
+		{
+			if (anim.name == animator.currentAnimation) { animation = &anim; break; }
+		}
+		if (!animation) continue;
+
+		const DistanceCurve& curve = GetCurve(*skinned.model, *animation);
+		if (!curve.IsValid()) continue;
+
+		// 距離から求めた時刻を、今の時刻から通常再生の min〜max 倍の範囲に収める
+		const float targetTime = curve.TimeAtDistance(match.traveledDistance);
+		const float currentTime = animator.animationTime;
+		match.matchedTime = std::clamp(targetTime,
+			currentTime + elapsedTime * kMinPlayRate,
+			currentTime + elapsedTime * kMaxPlayRate);
+		match.active = true;
+
+		// 再生位置を指定する
+		animator.hasTimeOverride = true;
+		animator.timeOverride = match.matchedTime;
+	}
+}
+
+// 控えがあれば返し、無ければ作って控える
+const DistanceCurve& DistanceMatchSystem::GetCurve(const Model& model, const Model::Animation& animation)
+{
+	const auto key = std::make_pair(&model, animation.name);
+
+	auto it = curveCache.find(key);
+	if (it != curveCache.end()) return it->second;
+
+	DistanceCurve curve = DistanceCurveBuilder::Build(animation, model.GetRootNodeIndex());
+	return curveCache.emplace(key, std::move(curve)).first->second;
+}
+
+
+===== DistanceMatchSystem.h =====
+Path: C:\Users\offri\Desktop\New-Library\Source\Code\Engine\ECS\Systems\DistanceMatchSystem.h
+#pragma once
+#include "entt.hpp"
+#include "Engine/Core/JsonFileCache.h"
+#include "Engine/Data/DistanceMatchData.h"
+#include "Engine/Resource/Model.h"
+#include <map>
+#include <string>
+#include <utility>
+
+class DistanceMatchSystem
+{
+public:
+	void Update(entt::registry& registry, float elapsedTime);
+
+private:
+	JsonFileCache<DistanceMatchData> dataCache;
+
+	// 距離カーブの控え
+	std::map<std::pair<const Model*, std::string>, DistanceCurve> curveCache;
+
+	// 控えがあれば返し、無ければ作って控える
+	const DistanceCurve& GetCurve(const Model& model, const Model::Animation& animation);
 };
 
 
@@ -10479,6 +10869,7 @@ Path: C:\Users\offri\Desktop\New-Library\Source\Code\Engine\ECS\EngineComponents
 #include "Engine/ECS/Components/AnimationSpeedComponent.h"
 #include "Engine/ECS/Components/StateMachineComponent.h"
 #include "Engine/ECS/Components/CharacterContactComponent.h"
+#include "Engine/ECS/Components/DistanceMatchComponent.h"
 
 void EngineComponents::Register()
 {
@@ -10493,6 +10884,7 @@ void EngineComponents::Register()
 	REGISTER_COMPONENT_TYPE(SequencerComponent, "Sequencer");
 	REGISTER_COMPONENT_TYPE(AnimationSpeedComponent, "Animation Speed");
 	REGISTER_COMPONENT_TYPE(StateMachineComponent, "State Machine");
+	REGISTER_COMPONENT_TYPE(DistanceMatchComponent, "Distance Match");
 
 	// 物理：種別(PhysicsBodyType)を代表として登録し、
 	// 外すときは種別ごとに付与された個別のコンポーネントもまとめて外す
@@ -13719,6 +14111,68 @@ private:
     ComponentRegistry::RegisterType<Type>(#Type, DisplayName)
 
 
+===== DistanceCurveBuilder.cpp =====
+Path: C:\Users\offri\Desktop\New-Library\Source\Code\Engine\Resource\DistanceCurveBuilder.cpp
+#include "DistanceCurveBuilder.h"
+#include <cmath>
+
+namespace
+{
+	// 1キーでこれ以下しか動いていなければ「止まっている」とみなす
+	constexpr float kStillEpsilon = 0.001f;
+}
+
+DistanceCurve DistanceCurveBuilder::Build(const Model::Animation& animation, int rootNodeIndex)
+{
+	DistanceCurve curve;
+
+	// ルートが無い・キーが足りないなら空のまま(距離0のクリップ扱い)
+	if (rootNodeIndex < 0 || rootNodeIndex >= (int)animation.nodeAnims.size()) return curve;
+	const auto& keys = animation.nodeAnims[rootNodeIndex].positionKeyframes;
+	if (keys.size() < 2) return curve;
+
+	curve.times.reserve(keys.size());
+	curve.distances.reserve(keys.size());
+
+	// 最初のキーは距離0
+	float total = 0.0f;
+	curve.times.push_back(keys[0].seconds);
+	curve.distances.push_back(0.0f);
+	curve.moveEndTime = keys[0].seconds;
+
+	for (size_t i = 1; i < keys.size(); ++i)
+	{
+		// 水平方向(XZ)の移動量だけを足す(上下の揺れは距離に含めない)
+		const float dx = keys[i].value.x - keys[i - 1].value.x;
+		const float dz = keys[i].value.z - keys[i - 1].value.z;
+		const float step = std::sqrt(dx * dx + dz * dz);
+
+		total += step;
+		curve.times.push_back(keys[i].seconds);
+		curve.distances.push_back(total);
+
+		// まだ動いているなら、移動の終わりを更新する
+		if (step > kStillEpsilon) curve.moveEndTime = keys[i].seconds;
+	}
+
+	curve.totalDistance = total;
+	return curve;
+}
+
+
+===== DistanceCurveBuilder.h =====
+Path: C:\Users\offri\Desktop\New-Library\Source\Code\Engine\Resource\DistanceCurveBuilder.h
+#pragma once
+#include "Engine/Resource/Model.h"
+#include "Engine/Data/DistanceMatchData.h"
+
+namespace DistanceCurveBuilder
+{
+	// 焼き込み後のクリップから、ルートの累計の道のりを作る
+	DistanceCurve Build(const Model::Animation& animation, int rootNodeIndex);
+}
+
+
 ===== EntitySerializer.cpp =====
 Path: C:\Users\offri\Desktop\New-Library\Source\Code\Engine\Resource\EntitySerializer.cpp
 #include "EntitySerializer.h"
@@ -16384,25 +16838,14 @@ std::shared_ptr<Model> ResourceManager::GetModel(ID3D11Device* device, const std
 	// アニメーションの編集設定を焼き込む
 	if (model->HasSkin())
 	{
-		// 無くて普通のファイルなので、無いときはログを出さない
-		const std::string editPath = AnimationEditData::GetFilePath(filename);
-		AnimationEditData editData = editCache.GetOrLoad(editPath,
-			[](AnimationEditData& data, const nlohmann::json& j) { data.FromJson(j); }, JsonMissingLog::Silent);
+		BakeAnimationEdit(*model, filename);
 
+		const std::string editPath = AnimationEditData::GetFilePath(filename);
 		if (editCache.GetStatus(editPath) == JsonFileStatus::Loaded)
 		{
 			Log(" アニメーション編集を読み込み: %s", LogPath(editPath).c_str());
 		}
-
-		// ルートノードが未設定なら、モデルから探す
-		if (editData.rootNodeName.empty())
-		{
-			editData.rootNodeName = AnimationEditBaker::FindDefaultRootNodeName(*model);
-		}
-
-		model->ApplyAnimationEdit(editData);
 	}
-
 	// キャッシュに登録
 	modelCache[filename] = model;
 
@@ -16413,14 +16856,56 @@ std::shared_ptr<Model> ResourceManager::GetModel(ID3D11Device* device, const std
 void ResourceManager::ReleaseModel(const std::string& filename)
 {
 	modelCache.erase(filename);
+	bakedEditGeneration.erase(filename);
 }
 
 // 全キャッシュ削除
 void ResourceManager::ReleaseAll()
 {
 	modelCache.clear();
+	bakedEditGeneration.clear();
 }
 
+// .animedit を読んで、モデルに焼き込む
+void ResourceManager::BakeAnimationEdit(Model& model, const std::string& filename)
+{
+	// 無くて普通のファイルなので、無いときはログを出さない
+	const std::string editPath = AnimationEditData::GetFilePath(filename);
+	AnimationEditData editData = editCache.GetOrLoad(editPath,
+		[](AnimationEditData& data, const nlohmann::json& j) { data.FromJson(j); }, JsonMissingLog::Silent);
+
+	// ルートノードが未設定なら、モデルから探す
+	if (editData.rootNodeName.empty())
+	{
+		editData.rootNodeName = AnimationEditBaker::FindDefaultRootNodeName(model);
+	}
+
+	model.ApplyAnimationEdit(editData);
+
+	// どの番号の内容で焼き込んだかを覚えておく
+	bakedEditGeneration[filename] = editCache.GetGeneration(editPath);
+}
+
+// .animedit が更新されたモデルを、焼き込み直す(フレームの最初に呼ぶ)
+void ResourceManager::ReloadChangedAnimationEdits()
+{
+	for (auto& [filename, model] : modelCache)
+	{
+		if (!model || !model->HasSkin()) continue;
+
+		// 読む(ファイルが更新されていれば、ここで読み直される)
+		const std::string editPath = AnimationEditData::GetFilePath(filename);
+		editCache.GetOrLoad(editPath,
+			[](AnimationEditData& data, const nlohmann::json& j) { data.FromJson(j); }, JsonMissingLog::Silent);
+
+		// 前に焼き込んだときと同じ内容なら、何もしない
+		auto it = bakedEditGeneration.find(filename);
+		if (it != bakedEditGeneration.end() && it->second == editCache.GetGeneration(editPath)) continue;
+
+		BakeAnimationEdit(*model, filename);
+		Log(" アニメーション編集を読み直し: %s", LogPath(editPath).c_str());
+	}
+}
 
 
 ===== ResourceManager.h =====
@@ -16457,11 +16942,20 @@ public:
     // 全キャッシュ削除
     void ReleaseAll();
 
+    // .animedit が更新されたモデルを、焼き込み直す
+    void ReloadChangedAnimationEdits();
+
 private:
+    // .animedit を読んで、モデルに焼き込む
+    void BakeAnimationEdit(Model& model, const std::string& filename);
+
     // モデルキャッシュ
     std::unordered_map<std::string, std::shared_ptr<Model>> modelCache;
     // アニメーション編集
     JsonFileCache<AnimationEditData> editCache;
+    // モデルごとに、最後に焼き込んだ .animedit の番号
+    std::unordered_map<std::string, int> bakedEditGeneration;
+
 };
 
 
@@ -20486,6 +20980,12 @@ void SceneGame::Update(float elapsedTime, const SceneContext& context)
 	// デモ更新
 	waveDemo.Update(elapsedTime);
 
+	// .animedit が更新されていれば、アニメーションを焼き込み直す
+	{
+		ZoneScopedN("ReloadAnimationEdits");
+		context.resourceManager->ReloadChangedAnimationEdits();
+	}
+
 	// PhysX更新
 	{
 		ZoneScopedN("UpdatePhysX");
@@ -20762,6 +21262,11 @@ void SceneGame::UpdateAnimation(float elapsedTime, const SceneContext& context)
 		ZoneScopedN("AnimationSpeedSystem");
 		animationSpeedSystem.Update(registry);
 	}
+	// 距離合わせ
+	{
+		ZoneScopedN("DistanceMatchSystem");
+		distanceMatchSystem.Update(registry, elapsedTime);
+	}
 	// アニメーション更新
 	{
 		ZoneScopedN("AnimationSystem");
@@ -20837,6 +21342,7 @@ Path: C:\Users\offri\Desktop\New-Library\Source\Code\Game\Scene\SceneGame.h
 
 #include "Engine/ECS/Systems/MovementSystem.h"
 #include "Engine/ECS/Systems/AnimationSpeedSystem.h"
+#include "Engine/ECS/Systems/DistanceMatchSystem.h"
 #include "Engine/ECS/Systems/AnimationSystem.h"
 #include "Engine/ECS/Systems/SequencerSystem.h"
 #include "Engine/ECS/Systems/IKSystem.h"
@@ -20894,6 +21400,7 @@ private:
 
 	MovementSystem    movementSystem;
 	AnimationSpeedSystem     animationSpeedSystem;
+	DistanceMatchSystem      distanceMatchSystem;
 	AnimationSystem   animationSystem;
 	SequencerSystem   sequencerSystem;
 	IKSystem          ikSystem;
@@ -27959,6 +28466,7 @@ struct StudioContext
     bool showSequencer = false;
     bool showAnimationSpeed = false;
     bool showAnimationEdit = false;
+    bool showDistanceMatch = false;
 
     std::string currentModelPath;
 
@@ -27967,6 +28475,423 @@ struct StudioContext
 
     // Studioのウィンドウがいるビューポート
     unsigned int studioViewportId = 0;
+};
+
+
+===== StudioDistanceMatch.cpp =====
+Path: C:\Users\offri\Desktop\New-Library\Source\Code\Tool\Studio\StudioDistanceMatch.cpp
+#include "StudioDistanceMatch.h"
+#include "Engine/ECS/Components/SkinnedMeshComponent.h"
+#include "Engine/ECS/Components/AnimatorComponent.h"
+#include "Engine/Resource/DistanceCurveBuilder.h"
+
+#include <algorithm>
+#include <vector>
+#include <cstdio>
+
+namespace
+{
+	// 指定時刻までに進んだ距離
+	float DistanceAtTime(const DistanceCurve& curve, float time)
+	{
+		if (!curve.IsValid()) return 0.0f;
+		if (time <= curve.times.front()) return 0.0f;
+		if (time >= curve.times.back())  return curve.totalDistance;
+
+		for (size_t i = 1; i < curve.times.size(); ++i)
+		{
+			if (time <= curve.times[i])
+			{
+				const float t0 = curve.times[i - 1];
+				const float t1 = curve.times[i];
+				const float rate = (t1 > t0) ? (time - t0) / (t1 - t0) : 0.0f;
+				return curve.distances[i - 1] + (curve.distances[i] - curve.distances[i - 1]) * rate;
+			}
+		}
+		return curve.totalDistance;
+	}
+
+	// 目盛りの間隔
+	float CalcGridStep(float range)
+	{
+		if (range <= 1.0f) return 0.25f;
+		if (range <= 3.0f) return 0.5f;
+		if (range <= 8.0f) return 1.0f;
+		return 2.0f;
+	}
+
+	// モードの表示名
+	const char* ModeName(DistanceMatchMode mode)
+	{
+		return (mode == DistanceMatchMode::Stop) ? "Stop" : "Start";
+	}
+}
+
+// ImGui描画
+void StudioDistanceMatch::DrawGUI(entt::registry& registry, StudioContext& context)
+{
+	if (!context.showDistanceMatch) return;
+
+	std::string panelName = "Distance Match##" + std::to_string(windowId);
+	ImGui::Begin(panelName.c_str());
+
+	auto view = registry.view<SkinnedMeshComponent, AnimatorComponent>();
+	if (view.begin() == view.end())
+	{
+		ImGui::Text("No skinned model.");
+		ImGui::End();
+		return;
+	}
+
+	auto entity = *view.begin();
+	auto& skinned = view.get<SkinnedMeshComponent>(entity);
+	auto& animator = view.get<AnimatorComponent>(entity);
+
+	if (!skinned.model)
+	{
+		ImGui::End();
+		return;
+	}
+
+	// モデルが切り替わったら読み込み直す
+	if (loadedModelPath != context.currentModelPath)
+	{
+		Load(context.currentModelPath);
+	}
+
+	if (animator.currentAnimation.empty())
+	{
+		ImGui::TextDisabled("Select an animation from the Animator panel.");
+		ImGui::End();
+		return;
+	}
+
+	// 名前はコピーしておく
+	const std::string clipName = animator.currentAnimation;
+
+	// 再生に使っているクリップを探す
+	const Model::Animation* animation = nullptr;
+	for (const auto& anim : skinned.model->GetPlaybackAnimations(animator.usePreview))
+	{
+		if (anim.name == clipName) { animation = &anim; break; }
+	}
+
+	if (!animation)
+	{
+		ImGui::TextDisabled("Clip not found: %s", clipName.c_str());
+		ImGui::End();
+		return;
+	}
+
+	// カーブは毎フレーム作り直す
+	const DistanceCurve curve = DistanceCurveBuilder::Build(*animation, skinned.model->GetRootNodeIndex());
+	const float clipLength = animation->secondsLength;
+
+	// 確認欄の時刻は、グラフと詳細パネルの両方で使うので1回だけ求める
+	const float checkTime = CalcCheckTime(data.Find(clipName), curve, checkDistance);
+
+	const float detailPanelWidth = 220.0f;
+
+	// 左:グラフと一覧
+	ImGui::BeginChild("DistanceMatchGraphArea", ImVec2(-detailPanelWidth, 0.0f));
+	ImGui::TextDisabled("Clip: %s", clipName.c_str());
+	ImGui::Separator();
+	DrawGraph(curve, clipLength, animator.animationTime, checkTime);
+	ImGui::Separator();
+	DrawRegisteredList();
+	ImGui::EndChild();
+
+	ImGui::SameLine();
+
+	// 右:詳細パネル
+	ImGui::BeginChild("DistanceMatchDetail", ImVec2(detailPanelWidth, 0.0f), true);
+	DrawDetailPanel(clipName, curve, clipLength, checkTime, animator, context);
+	ImGui::EndChild();
+
+	ImGui::End();
+}
+
+// 確認欄の距離から時刻を逆引きする
+float StudioDistanceMatch::CalcCheckTime(const DistanceMatchClipSetting* setting, const DistanceCurve& curve, float distance)
+{
+	if (!curve.IsValid()) return -1.0f;
+
+	// 未登録のクリップは Start として見る
+	const bool isStop = (setting && setting->mode == DistanceMatchMode::Stop);
+	return isStop ? curve.TimeAtRemainingDistance(distance) : curve.TimeAtDistance(distance);
+}
+
+// 読み込み
+void StudioDistanceMatch::Load(const std::string& modelPath)
+{
+	// 無い・壊れているときは初期値が返る。無くて普通のファイルなので、ログは出さない
+	data = fileCache.GetOrLoad(DistanceMatchData::GetFilePath(modelPath),
+		[](DistanceMatchData& d, const nlohmann::json& j) { d.FromJson(j); }, JsonMissingLog::Silent);
+
+	loadedModelPath = modelPath;
+	isDirty = false;
+}
+
+// 保存
+void StudioDistanceMatch::Save(const std::string& modelPath)
+{
+	if (modelPath.empty()) return;
+
+	if (fileCache.Save(DistanceMatchData::GetFilePath(modelPath), data,
+		[](const DistanceMatchData& d) { return d.ToJson(); }))
+	{
+		isDirty = false;
+	}
+}
+
+// 距離カーブのグラフ
+void StudioDistanceMatch::DrawGraph(const DistanceCurve& curve, float clipLength, float previewTime, float checkTime)
+{
+	ImGui::Text("Distance Curve");
+
+	if (!curve.IsValid() || clipLength <= 0.0001f)
+	{
+		ImGui::TextDisabled("No root movement in this clip.");
+		return;
+	}
+
+	// 描く範囲
+	const ImVec2 graphMin = ImGui::GetCursorScreenPos();
+	const float graphWidth = ImGui::GetContentRegionAvail().x;
+	const float graphHeight = 220.0f;
+
+	// パネルが狭すぎると InvisibleButton がサイズ0で止まるので、描かない
+	if (graphWidth < 10.0f) return;
+
+	const ImVec2 graphMax(graphMin.x + graphWidth, graphMin.y + graphHeight);
+
+	// 上に1割の余白を取る
+	const float distanceMax = curve.totalDistance * 1.1f;
+
+	auto timeToX = [&](float time)
+		{
+			return graphMin.x + std::clamp(time / clipLength, 0.0f, 1.0f) * graphWidth;
+		};
+	auto distanceToY = [&](float distance)
+		{
+			return graphMax.y - std::clamp(distance / distanceMax, 0.0f, 1.0f) * graphHeight; // 上に行くほど遠い
+		};
+
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	dl->AddRectFilled(graphMin, graphMax, IM_COL32(30, 30, 30, 255));
+
+	// 移動の終わりより後を薄く塗る
+	const float moveEndX = timeToX(curve.moveEndTime);
+	dl->AddRectFilled(ImVec2(moveEndX, graphMin.y), graphMax, IM_COL32(60, 55, 30, 120));
+
+	// 横の目盛り
+	const float distanceStep = CalcGridStep(distanceMax);
+	for (float d = 0.0f; d <= distanceMax; d += distanceStep)
+	{
+		const float y = distanceToY(d);
+		dl->AddLine(ImVec2(graphMin.x, y), ImVec2(graphMax.x, y), IM_COL32(60, 60, 60, 150));
+
+		char label[16];
+		snprintf(label, sizeof(label), "%.2fm", d);
+		dl->AddText(ImVec2(graphMin.x + 4.0f, y - 14.0f), IM_COL32(160, 160, 160, 255), label);
+	}
+
+	// 縦の目盛り
+	const float timeStep = CalcGridStep(clipLength);
+	for (float t = timeStep; t < clipLength; t += timeStep)
+	{
+		const float x = timeToX(t);
+		dl->AddLine(ImVec2(x, graphMin.y), ImVec2(x, graphMax.y), IM_COL32(50, 50, 50, 150));
+
+		char label[16];
+		snprintf(label, sizeof(label), "%.2fs", t);
+		dl->AddText(ImVec2(x + 2.0f, graphMax.y - 14.0f), IM_COL32(130, 130, 130, 255), label);
+	}
+
+	// カーブ本体
+	std::vector<ImVec2> points;
+	points.reserve(curve.times.size());
+	for (size_t i = 0; i < curve.times.size(); ++i)
+	{
+		points.emplace_back(timeToX(curve.times[i]), distanceToY(curve.distances[i]));
+	}
+	dl->AddPolyline(points.data(), (int)points.size(), IM_COL32(120, 170, 255, 255), 0, 2.0f);
+
+	// 移動の終わり
+	dl->AddLine(ImVec2(moveEndX, graphMin.y), ImVec2(moveEndX, graphMax.y), IM_COL32(230, 200, 60, 220), 1.5f);
+
+	// 再生位置
+	const float playheadX = timeToX(previewTime);
+	dl->AddLine(ImVec2(playheadX, graphMin.y), ImVec2(playheadX, graphMax.y), IM_COL32(220, 60, 60, 220), 1.5f);
+
+	// 確認欄の点
+	if (checkTime >= 0.0f)
+	{
+		const ImVec2 p(timeToX(checkTime), distanceToY(DistanceAtTime(curve, checkTime)));
+		dl->AddCircleFilled(p, 5.0f, IM_COL32(80, 220, 120, 255));
+	}
+
+	// グラフ全体の当たり判定
+	ImGui::InvisibleButton("DistanceGraph", ImVec2(graphWidth, graphHeight));
+	if (ImGui::IsItemHovered())
+	{
+		const float rate = std::clamp((ImGui::GetMousePos().x - graphMin.x) / graphWidth, 0.0f, 1.0f);
+		const float time = rate * clipLength;
+		ImGui::SetTooltip("%.3f s / %.3f m", time, DistanceAtTime(curve, time));
+	}
+}
+
+// 右側の詳細パネル
+void StudioDistanceMatch::DrawDetailPanel(const std::string& clipName, const DistanceCurve& curve, float clipLength, float checkTime,
+	AnimatorComponent& animator, StudioContext& context)
+{
+	// 保存
+	if (ImGui::Button(isDirty ? "Save *###Save" : "Save###Save", ImVec2(-1.0f, 0.0f)))
+	{
+		Save(context.currentModelPath);
+	}
+
+	ImGui::Separator();
+
+	// ---- 登録 ----
+	DistanceMatchClipSetting* setting = data.Find(clipName);
+	const bool hasDistance = curve.IsValid();
+
+	// 距離が無いクリップは新しく登録できない
+	bool use = (setting != nullptr);
+	ImGui::BeginDisabled(!hasDistance && !use);
+	if (ImGui::Checkbox("Use", &use))
+	{
+		if (use)
+		{
+			DistanceMatchClipSetting newSetting;
+			newSetting.clipName = clipName;
+			data.clips.push_back(newSetting);
+		}
+		else
+		{
+			data.clips.erase(
+				std::remove_if(data.clips.begin(), data.clips.end(),
+					[&](const DistanceMatchClipSetting& c) { return c.clipName == clipName; }),
+				data.clips.end());
+		}
+		isDirty = true;
+
+		// 追加・削除で配列が動くので、指していた先を探し直す
+		setting = data.Find(clipName);
+	}
+	ImGui::EndDisabled();
+
+	if (!hasDistance)
+	{
+		ImGui::TextDisabled("No root movement.");
+	}
+
+	// モード
+	if (setting)
+	{
+		int mode = (setting->mode == DistanceMatchMode::Stop) ? 1 : 0;
+		const char* modeNames[] = { "Start", "Stop" };
+		if (ImGui::Combo("Mode", &mode, modeNames, IM_ARRAYSIZE(modeNames)))
+		{
+			setting->mode = (mode == 1) ? DistanceMatchMode::Stop : DistanceMatchMode::Start;
+			isDirty = true;
+		}
+	}
+
+	ImGui::Separator();
+
+	// ---- 情報 ----
+	ImGui::Text("Total    %.3f m", curve.totalDistance);
+	ImGui::Text("MoveEnd  %.3f s", curve.moveEndTime);
+	ImGui::Text("Length   %.3f s", clipLength);
+
+	ImGui::Separator();
+
+	// ---- 確認 ----
+	if (!hasDistance) return;
+
+	const bool isStop = (setting && setting->mode == DistanceMatchMode::Stop);
+	ImGui::Text(isStop ? "Check: Remaining" : "Check: Traveled");
+
+	ImGui::SetNextItemWidth(-1.0f);
+	ImGui::DragFloat("##CheckDistance", &checkDistance, 0.01f, 0.0f, curve.totalDistance, "%.3f m");
+
+	ImGui::Text("-> %.3f s", checkTime);
+
+	// その時刻のポーズを見る(Animator のスライダーと同じ手順)
+	if (ImGui::Button("Go to Pose", ImVec2(-1.0f, 0.0f)))
+	{
+		animator.animationTime = checkTime;
+		animator.isPlaying = false;
+		animator.isEnd = false;
+		context.requestPoseUpdate = true;
+	}
+}
+
+// 登録済みクリップの一覧
+void StudioDistanceMatch::DrawRegisteredList()
+{
+	ImGui::Text("Registered (%d)", (int)data.clips.size());
+
+	if (data.clips.empty())
+	{
+		ImGui::TextDisabled("None.");
+		return;
+	}
+
+	for (const auto& clip : data.clips)
+	{
+		ImGui::BulletText("%s  [%s]", clip.clipName.c_str(), ModeName(clip.mode));
+	}
+}
+
+
+===== StudioDistanceMatch.h =====
+Path: C:\Users\offri\Desktop\New-Library\Source\Code\Tool\Studio\StudioDistanceMatch.h
+#pragma once
+#include "IStudioAttachment.h"
+#include "Engine/Core/JsonFileCache.h"
+#include "Engine/Data/DistanceMatchData.h"
+#include "Engine/Resource/Model.h"
+#include <imgui.h>
+#include <string>
+
+struct AnimatorComponent;
+
+class StudioDistanceMatch : public IStudioAttachment
+{
+public:
+	StudioDistanceMatch() = default;
+	~StudioDistanceMatch() = default;
+
+	void SetWindowId(int id) { windowId = id; }
+
+	// ImGui描画
+	void DrawGUI(entt::registry& registry, StudioContext& context) override;
+
+private:
+	// == 内部状態 == //
+	int windowId = 0;
+
+	DistanceMatchData data;                      // 編集中の設定
+	JsonFileCache<DistanceMatchData> fileCache;  // ファイルの読み書き
+	std::string loadedModelPath;                 // 最後に読み込んだモデルパス
+	bool isDirty = false;                        // 未保存の変更があるか
+
+	float checkDistance = 0.3f;                  // 確認欄に入れた距離(Start:進んだ距離 / Stop:残り距離)
+
+	// == 描画 == //
+	void DrawGraph(const DistanceCurve& curve, float clipLength, float previewTime, float checkTime); // 距離カーブのグラフ
+	void DrawDetailPanel(const std::string& clipName, const DistanceCurve& curve, float clipLength, float checkTime,
+		AnimatorComponent& animator, StudioContext& context);                                         // 右側の詳細パネル
+	void DrawRegisteredList();
+
+	// == 計算 == //
+	static float CalcCheckTime(const DistanceMatchClipSetting* setting, const DistanceCurve& curve, float distance); // 確認欄の距離から時刻を逆引きする
+
+	void Load(const std::string& modelPath); // 読み込み
+	void Save(const std::string& modelPath); // 保存
 };
 
 
@@ -32599,6 +33524,7 @@ void StudioWindow::DrawWindow(const char* windowName)
 			ImGui::MenuItem("State Graph", nullptr, &context.showStateGraph);
 			ImGui::MenuItem("AnimationSpeed", nullptr, &context.showAnimationSpeed);
 			ImGui::MenuItem("Animation Edit", nullptr, &context.showAnimationEdit);
+			ImGui::MenuItem("Distance Match", nullptr, &context.showDistanceMatch);
 
 			ImGui::EndMenu();
 		}
@@ -32705,6 +33631,12 @@ void StudioWindow::DrawWindow(const char* windowName)
 	if (context.showAnimationSpeed)
 	{
 		studioAnimationSpeed.DrawGUI(studioRegistry, context);
+	}
+
+	// Distance Matchパネル
+	if (context.showDistanceMatch)
+	{
+		studioDistanceMatch.DrawGUI(studioRegistry, context);
 	}
 	
 	// Animation Editパネル
@@ -32958,6 +33890,7 @@ Path: C:\Users\offri\Desktop\New-Library\Source\Code\Tool\Studio\StudioWindow.h
 #include "StudioStateGraph.h"
 #include "StudioAnimationSpeed.h"
 #include "StudioAnimationEdit.h"
+#include "StudioDistanceMatch.h"
 
 class StudioWindow
 {
@@ -32990,6 +33923,8 @@ public:
         stateGraph.SetWindowId(id);
         studioAnimationSpeed.SetWindowId(id);
         studioAnimationEdit.SetWindowId(id);
+        studioDistanceMatch.SetWindowId(id);
+
     }
     int  GetWindowId()  const { return windowId; }
 
@@ -33036,6 +33971,7 @@ private:
     StudioStateGraph  stateGraph;
     StudioAnimationSpeed studioAnimationSpeed;
     StudioAnimationEdit  studioAnimationEdit;
+    StudioDistanceMatch  studioDistanceMatch;
 
     // ウィンドウ状態
     int   windowId = 0;

@@ -14,6 +14,20 @@
         },
         {
             "name": "Map_Robot3",
+            "overrides": {
+                "TransformComponent": {
+                    "position": [
+                        3.88782000541687,
+                        -9.685754776000977e-08,
+                        -0.17271070182323456
+                    ],
+                    "rotation": [
+                        0.0,
+                        -0.09280846267938614,
+                        0.0
+                    ]
+                }
+            },
             "prefab": "Data/Prefab/Player/Map_Robot3.prefab.json"
         },
         {

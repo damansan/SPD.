@@ -26,6 +26,7 @@
 #include "StudioStateGraph.h"
 #include "StudioAnimationSpeed.h"
 #include "StudioAnimationEdit.h"
+#include "StudioDistanceMatch.h"
 
 class StudioWindow
 {
@@ -58,6 +59,8 @@ public:
         stateGraph.SetWindowId(id);
         studioAnimationSpeed.SetWindowId(id);
         studioAnimationEdit.SetWindowId(id);
+        studioDistanceMatch.SetWindowId(id);
+
     }
     int  GetWindowId()  const { return windowId; }
 
@@ -104,6 +107,7 @@ private:
     StudioStateGraph  stateGraph;
     StudioAnimationSpeed studioAnimationSpeed;
     StudioAnimationEdit  studioAnimationEdit;
+    StudioDistanceMatch  studioDistanceMatch;
 
     // ウィンドウ状態
     int   windowId = 0;

@@ -26,6 +26,7 @@
 
 #include "Engine/ECS/Systems/MovementSystem.h"
 #include "Engine/ECS/Systems/AnimationSpeedSystem.h"
+#include "Engine/ECS/Systems/DistanceMatchSystem.h"
 #include "Engine/ECS/Systems/AnimationSystem.h"
 #include "Engine/ECS/Systems/SequencerSystem.h"
 #include "Engine/ECS/Systems/IKSystem.h"
@@ -83,6 +84,7 @@ private:
 
 	MovementSystem    movementSystem;
 	AnimationSpeedSystem     animationSpeedSystem;
+	DistanceMatchSystem      distanceMatchSystem;
 	AnimationSystem   animationSystem;
 	SequencerSystem   sequencerSystem;
 	IKSystem          ikSystem;

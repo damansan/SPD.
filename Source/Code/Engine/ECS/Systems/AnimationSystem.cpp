@@ -20,6 +20,11 @@ void AnimationSystem::Update(
 		{
 			ZoneScopedN("AnimationSystem::Entity");
 
+			// 再生位置の指定は、このフレームだけ有効
+			const bool  hasTimeOverride = animator.hasTimeOverride;
+			const float timeOverride = animator.timeOverride;
+			animator.hasTimeOverride = false;
+
 			// モデルが無効なら何もしない
 			if (!skinned.model) return;
 
@@ -56,8 +61,10 @@ void AnimationSystem::Update(
 			const auto& animation = animations[animIndex];
 
 			// 時間を進める
-			const ClipTimeStep step = AdvanceClipTime(animator, animation, elapsedTime);
-			
+			const ClipTimeStep step = hasTimeOverride
+				? SetClipTime(animator, animation, timeOverride)
+				: AdvanceClipTime(animator, animation, elapsedTime);
+
 			// どこまで進んだか
 			animator.normalizedTime = (animation.secondsLength > 0.0f)
 				? animator.animationTime / animation.secondsLength
@@ -66,7 +73,7 @@ void AnimationSystem::Update(
 			// 今回再生した区間を残す
 			animator.stepFromTime = animator.clipStarted ? -1.0f : step.oldTime;
 			animator.stepToTime = step.newTime;
-			animator.stepWrapped = step.oldTime > step.newTime;
+			animator.stepWrapped = step.wrapped;
 			animator.clipStarted = false;
 
 			// ルートモーションの移動量
@@ -199,6 +206,7 @@ AnimationSystem::ClipTimeStep AnimationSystem::AdvanceClipTime(AnimatorComponent
 		{
 			animator.animationTime -= length;
 			animator.isEnd = false;
+			step.wrapped = true;
 		}
 	}
 	else
@@ -213,6 +221,31 @@ AnimationSystem::ClipTimeStep AnimationSystem::AdvanceClipTime(AnimatorComponent
 	}
 
 	step.newTime = animator.animationTime;
+	return step;
+}
+
+// 指定された時刻にする
+AnimationSystem::ClipTimeStep AnimationSystem::SetClipTime(AnimatorComponent& animator, const Model::Animation& animation, float time)
+{
+	const float length = animation.secondsLength;
+
+	ClipTimeStep step;
+	step.oldTime = animator.animationTime;
+
+	// 前にだけ進める。終わりは越えない
+	float newTime = (std::max)(time, animator.animationTime);
+	newTime = (std::min)(newTime, length);
+	animator.animationTime = newTime;
+
+	// 終わりに届いたら、時間で再生したときと同じく止める
+	if (!animator.loop && newTime >= length)
+	{
+		animator.isPlaying = false;
+		animator.isEnd = true;
+	}
+
+	step.newTime = newTime;
+	step.wrapped = false; // 指定でループすることは無い
 	return step;
 }
 

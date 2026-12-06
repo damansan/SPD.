@@ -221,6 +221,15 @@
     <Filter Include="Shader\Shadow">
       <UniqueIdentifier>{dd852d40-6090-4f81-8184-792ceb3bb2b4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Sources\Engine\Data\DistanceMatchData">
+      <UniqueIdentifier>{871ab246-f073-44e5-a7c4-4cd457600502}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Engine\Resource\DistanceCurveBuilder">
+      <UniqueIdentifier>{32b69506-2274-41ac-b63c-2039f4d8a9bb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Engine\ECS\Systems\DistanceMatchSystem">
+      <UniqueIdentifier>{2d0dca72-c70d-42f4-af01-4c1b7745f43e}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\Source\Code\Engine\Core\Application.cpp">
@@ -363,6 +372,15 @@
     </ClCompile>
     <ClCompile Include="..\..\Source\Code\Engine\Rendering\ShadowMap.cpp">
       <Filter>Sources\Engine\Rendering\ShadowMap</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Source\Code\Engine\Data\DistanceMatchData.cpp">
+      <Filter>Sources\Engine\Data\DistanceMatchData</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Source\Code\Engine\Resource\DistanceCurveBuilder.cpp">
+      <Filter>Sources\Engine\Resource\DistanceCurveBuilder</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Source\Code\Engine\ECS\Systems\DistanceMatchSystem.cpp">
+      <Filter>Sources\Engine\ECS\Systems\DistanceMatchSystem</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -605,6 +623,18 @@
     </ClInclude>
     <ClInclude Include="..\..\Source\Code\Engine\Rendering\ShadowMap.h">
       <Filter>Sources\Engine\Rendering\ShadowMap</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Source\Code\Engine\Data\DistanceMatchData.h">
+      <Filter>Sources\Engine\Data\DistanceMatchData</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Source\Code\Engine\Resource\DistanceCurveBuilder.h">
+      <Filter>Sources\Engine\Resource\DistanceCurveBuilder</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Source\Code\Engine\ECS\Components\DistanceMatchComponent.h">
+      <Filter>Sources\Engine\ECS\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Source\Code\Engine\ECS\Systems\DistanceMatchSystem.h">
+      <Filter>Sources\Engine\ECS\Systems\DistanceMatchSystem</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

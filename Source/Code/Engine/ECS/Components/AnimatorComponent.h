@@ -85,4 +85,8 @@ struct AnimatorComponent
 
     // 速度カーブ
     float speedCurveMultiplier{ 1.0f };
+
+    // 再生位置の指定
+    bool  hasTimeOverride{ false }; // 今回は時間を進めず、timeOverride の時刻にするか
+    float timeOverride{ 0.0f };     // その時刻
 };

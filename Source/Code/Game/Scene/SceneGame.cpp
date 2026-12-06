@@ -371,6 +371,11 @@ void SceneGame::UpdateAnimation(float elapsedTime, const SceneContext& context)
 		ZoneScopedN("AnimationSpeedSystem");
 		animationSpeedSystem.Update(registry);
 	}
+	// 距離合わせ
+	{
+		ZoneScopedN("DistanceMatchSystem");
+		distanceMatchSystem.Update(registry, elapsedTime);
+	}
 	// アニメーション更新
 	{
 		ZoneScopedN("AnimationSystem");

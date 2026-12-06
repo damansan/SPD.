@@ -1,0 +1,24 @@
+{
+    "clips": [
+        {
+            "clipName": "AS_CA_Walk_End",
+            "mode": "Stop"
+        },
+        {
+            "clipName": "AS_CA_Run_Start",
+            "mode": "Start"
+        },
+        {
+            "clipName": "AS_CA_Run_End",
+            "mode": "Stop"
+        },
+        {
+            "clipName": "AS_CA_Sprint_Start",
+            "mode": "Start"
+        },
+        {
+            "clipName": "AS_CA_Walk_Start",
+            "mode": "Start"
+        }
+    ]
+}

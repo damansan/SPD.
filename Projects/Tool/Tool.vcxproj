@@ -51,6 +51,7 @@
     <ClCompile Include="..\..\Source\Code\Tool\Studio\StudioCamera.cpp" />
     <ClCompile Include="..\..\Source\Code\Tool\Studio\StudioConditionCanvas.cpp" />
     <ClCompile Include="..\..\Source\Code\Tool\Studio\StudioConditionCopyList.cpp" />
+    <ClCompile Include="..\..\Source\Code\Tool\Studio\StudioDistanceMatch.cpp" />
     <ClCompile Include="..\..\Source\Code\Tool\Studio\StudioModelViewer.cpp" />
     <ClCompile Include="..\..\Source\Code\Tool\Studio\StudioSequencer.cpp" />
     <ClCompile Include="..\..\Source\Code\Tool\Studio\StudioStateChildCanvas.cpp" />
@@ -91,6 +92,7 @@
     <ClInclude Include="..\..\Source\Code\Tool\Studio\StudioConditionCopyList.h" />
     <ClInclude Include="..\..\Source\Code\Tool\Studio\StudioConditionTarget.h" />
     <ClInclude Include="..\..\Source\Code\Tool\Studio\StudioContext.h" />
+    <ClInclude Include="..\..\Source\Code\Tool\Studio\StudioDistanceMatch.h" />
     <ClInclude Include="..\..\Source\Code\Tool\Studio\StudioModelViewer.h" />
     <ClInclude Include="..\..\Source\Code\Tool\Studio\StudioSequencer.h" />
     <ClInclude Include="..\..\Source\Code\Tool\Studio\StudioSharedContext.h" />

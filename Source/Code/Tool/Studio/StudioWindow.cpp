@@ -215,6 +215,7 @@ void StudioWindow::DrawWindow(const char* windowName)
 			ImGui::MenuItem("State Graph", nullptr, &context.showStateGraph);
 			ImGui::MenuItem("AnimationSpeed", nullptr, &context.showAnimationSpeed);
 			ImGui::MenuItem("Animation Edit", nullptr, &context.showAnimationEdit);
+			ImGui::MenuItem("Distance Match", nullptr, &context.showDistanceMatch);
 
 			ImGui::EndMenu();
 		}
@@ -321,6 +322,12 @@ void StudioWindow::DrawWindow(const char* windowName)
 	if (context.showAnimationSpeed)
 	{
 		studioAnimationSpeed.DrawGUI(studioRegistry, context);
+	}
+
+	// Distance Matchパネル
+	if (context.showDistanceMatch)
+	{
+		studioDistanceMatch.DrawGUI(studioRegistry, context);
 	}
 	
 	// Animation Editパネル

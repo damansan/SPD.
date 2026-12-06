@@ -30,6 +30,7 @@
     <ClCompile Include="..\..\Source\Code\Engine\Data\AnimationEditData.cpp" />
     <ClCompile Include="..\..\Source\Code\Engine\Data\AnimationSpeedData.cpp" />
     <ClCompile Include="..\..\Source\Code\Engine\Data\ConditionGraphData.cpp" />
+    <ClCompile Include="..\..\Source\Code\Engine\Data\DistanceMatchData.cpp" />
     <ClCompile Include="..\..\Source\Code\Engine\Data\SequencerData.cpp" />
     <ClCompile Include="..\..\Source\Code\Engine\Data\StateMachineData.cpp" />
     <ClCompile Include="..\..\Source\Code\Engine\ECS\EngineComponents.cpp" />
@@ -38,6 +39,7 @@
     <ClCompile Include="..\..\Source\Code\Engine\ECS\Systems\AnimationSystem.cpp" />
     <ClCompile Include="..\..\Source\Code\Engine\ECS\Systems\ConditionGraphEvaluator.cpp" />
     <ClCompile Include="..\..\Source\Code\Engine\ECS\Systems\ControllerSystem.cpp" />
+    <ClCompile Include="..\..\Source\Code\Engine\ECS\Systems\DistanceMatchSystem.cpp" />
     <ClCompile Include="..\..\Source\Code\Engine\ECS\Systems\IKSystem.cpp" />
     <ClCompile Include="..\..\Source\Code\Engine\ECS\Systems\MeshLoaderSystem.cpp" />
     <ClCompile Include="..\..\Source\Code\Engine\ECS\Systems\MovementSystem.cpp" />
@@ -56,6 +58,7 @@
     <ClCompile Include="..\..\Source\Code\Engine\Rendering\SkyBox.cpp" />
     <ClCompile Include="..\..\Source\Code\Engine\Resource\AnimationEditBaker.cpp" />
     <ClCompile Include="..\..\Source\Code\Engine\Resource\ComponentRegistry.cpp" />
+    <ClCompile Include="..\..\Source\Code\Engine\Resource\DistanceCurveBuilder.cpp" />
     <ClCompile Include="..\..\Source\Code\Engine\Resource\EntitySerializer.cpp" />
     <ClCompile Include="..\..\Source\Code\Engine\Resource\GLTFConverter.cpp" />
     <ClCompile Include="..\..\Source\Code\Engine\Resource\GLTFImporter.cpp" />
@@ -84,6 +87,7 @@
     <ClInclude Include="..\..\Source\Code\Engine\Data\AnimationSpeedData.h" />
     <ClInclude Include="..\..\Source\Code\Engine\Data\ConditionGraphData.h" />
     <ClInclude Include="..\..\Source\Code\Engine\Data\DataFileKind.h" />
+    <ClInclude Include="..\..\Source\Code\Engine\Data\DistanceMatchData.h" />
     <ClInclude Include="..\..\Source\Code\Engine\Data\SequencerData.h" />
     <ClInclude Include="..\..\Source\Code\Engine\Data\StateMachineData.h" />
     <ClInclude Include="..\..\Source\Code\Engine\ECS\Components\AdaptiveTrigger.h" />
@@ -94,6 +98,7 @@
     <ClInclude Include="..\..\Source\Code\Engine\ECS\Components\CharacterContactComponent.h" />
     <ClInclude Include="..\..\Source\Code\Engine\ECS\Components\ControllerComponent.h" />
     <ClInclude Include="..\..\Source\Code\Engine\ECS\Components\ControllerSettings.h" />
+    <ClInclude Include="..\..\Source\Code\Engine\ECS\Components\DistanceMatchComponent.h" />
     <ClInclude Include="..\..\Source\Code\Engine\ECS\Components\FreeCameraComponent.h" />
     <ClInclude Include="..\..\Source\Code\Engine\ECS\Components\IKComponent.h" />
     <ClInclude Include="..\..\Source\Code\Engine\ECS\Components\MaterialComponent.h" />
@@ -115,6 +120,7 @@
     <ClInclude Include="..\..\Source\Code\Engine\ECS\Systems\AnimationSystem.h" />
     <ClInclude Include="..\..\Source\Code\Engine\ECS\Systems\ConditionGraphEvaluator.h" />
     <ClInclude Include="..\..\Source\Code\Engine\ECS\Systems\ControllerSystem.h" />
+    <ClInclude Include="..\..\Source\Code\Engine\ECS\Systems\DistanceMatchSystem.h" />
     <ClInclude Include="..\..\Source\Code\Engine\ECS\Systems\IKSystem.h" />
     <ClInclude Include="..\..\Source\Code\Engine\ECS\Systems\MeshLoaderSystem.h" />
     <ClInclude Include="..\..\Source\Code\Engine\ECS\Systems\MovementSystem.h" />
@@ -135,6 +141,7 @@
     <ClInclude Include="..\..\Source\Code\Engine\Rendering\SkyBox.h" />
     <ClInclude Include="..\..\Source\Code\Engine\Resource\AnimationEditBaker.h" />
     <ClInclude Include="..\..\Source\Code\Engine\Resource\ComponentRegistry.h" />
+    <ClInclude Include="..\..\Source\Code\Engine\Resource\DistanceCurveBuilder.h" />
     <ClInclude Include="..\..\Source\Code\Engine\Resource\EntitySerializer.h" />
     <ClInclude Include="..\..\Source\Code\Engine\Resource\GLTFConverter.h" />
     <ClInclude Include="..\..\Source\Code\Engine\Resource\GLTFData.h" />

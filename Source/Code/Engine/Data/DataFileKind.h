@@ -12,6 +12,8 @@ enum class DataFileKind
 	StateGraph, // .stategraph.json
 	AnimEdit,   // .animedit.json
 	Sequencer,  // .sequencer.json
+	DistanceMatch, // .distmatch.json
+
 };
 
 // 種類ごとの拡張子
@@ -24,6 +26,8 @@ inline const char* GetDataFileExtension(DataFileKind kind)
 	case DataFileKind::StateGraph: return ".stategraph.json";
 	case DataFileKind::AnimEdit:   return ".animedit.json";
 	case DataFileKind::Sequencer:  return ".sequencer.json";
+	case DataFileKind::DistanceMatch: return ".distmatch.json";
+
 	default:                       return "";
 	}
 }
@@ -43,6 +47,8 @@ inline DataFileKind GetDataFileKind(const std::filesystem::path& path)
 		DataFileKind::StateGraph,
 		DataFileKind::AnimEdit,
 		DataFileKind::Sequencer,
+		DataFileKind::DistanceMatch,
+
 	};
 
 	for (DataFileKind kind : kinds)

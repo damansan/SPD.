@@ -16,6 +16,7 @@ struct StudioContext
     bool showSequencer = false;
     bool showAnimationSpeed = false;
     bool showAnimationEdit = false;
+    bool showDistanceMatch = false;
 
     std::string currentModelPath;
 

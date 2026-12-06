@@ -25,6 +25,8 @@ private:
 	{
 		float oldTime = 0.0f; // 進める前の時間
 		float newTime = 0.0f; // 進めた後の時間
+		bool  wrapped = false; // ループで頭に戻ったか
+
 	};
 
 	// ルートモーション由来の速度
@@ -40,6 +42,9 @@ private:
 
 	// クリップの時間を1フレーム分進める
 	static ClipTimeStep AdvanceClipTime(AnimatorComponent& animator, const Model::Animation& animation, float elapsedTime);
+	
+	// 指定された時刻にする
+	static ClipTimeStep SetClipTime(AnimatorComponent& animator, const Model::Animation& animation, float time); 
 
 	// ルートモーションのローカルの移動量を、ワールドの速度に変換する
 	static DirectX::XMFLOAT3 ToWorldVelocity(const DirectX::XMFLOAT3& localDelta, const TransformComponent& transform, float elapsedTime, bool useY);

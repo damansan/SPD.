@@ -61,12 +61,14 @@ std::shared_ptr<Model> ResourceManager::GetModel(ID3D11Device* device, const std
 void ResourceManager::ReleaseModel(const std::string& filename)
 {
 	modelCache.erase(filename);
+	bakedEditGeneration.erase(filename);
 }
 
 // 全キャッシュ削除
 void ResourceManager::ReleaseAll()
 {
 	modelCache.clear();
+	bakedEditGeneration.clear();
 }
 
 // .animedit を読んで、モデルに焼き込む
