@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "IStudioAttachment.h"
 #include "Engine/Core/JsonFileCache.h"
 #include "Engine/Data/DistanceMatchData.h"
@@ -16,29 +16,29 @@ public:
 
 	void SetWindowId(int id) { windowId = id; }
 
-	// ImGui•`‰æ
+	// ImGuiæç”»
 	void DrawGUI(entt::registry& registry, StudioContext& context) override;
 
 private:
-	// == “à•”ó‘Ô == //
+	// == å†…éƒ¨çŠ¶æ…‹ == //
 	int windowId = 0;
 
-	DistanceMatchData data;                      // •ÒW’†‚Ìİ’è
-	JsonFileCache<DistanceMatchData> fileCache;  // ƒtƒ@ƒCƒ‹‚Ì“Ç‚İ‘‚«
-	std::string loadedModelPath;                 // ÅŒã‚É“Ç‚İ‚ñ‚¾ƒ‚ƒfƒ‹ƒpƒX
-	bool isDirty = false;                        // –¢•Û‘¶‚Ì•ÏX‚ª‚ ‚é‚©
+	DistanceMatchData data;                      // ç·¨é›†ä¸­ã®è¨­å®š
+	JsonFileCache<DistanceMatchData> fileCache;  // ãƒ•ã‚¡ã‚¤ãƒ«ã®èª­ã¿æ›¸ã
+	std::string loadedModelPath;                 // æœ€å¾Œã«èª­ã¿è¾¼ã‚“ã ãƒ¢ãƒ‡ãƒ«ãƒ‘ã‚¹
+	bool isDirty = false;                        // æœªä¿å­˜ã®å¤‰æ›´ãŒã‚ã‚‹ã‹
 
-	float checkDistance = 0.3f;                  // Šm”F—“‚É“ü‚ê‚½‹——£(Start:i‚ñ‚¾‹——£ / Stop:c‚è‹——£)
+	float checkDistance = 0.3f;                  // ç¢ºèªæ¬„ã«å…¥ã‚ŒãŸè·é›¢(Start:é€²ã‚“ã è·é›¢ / Stop:æ®‹ã‚Šè·é›¢)
 
-	// == •`‰æ == //
-	void DrawGraph(const DistanceCurve& curve, float clipLength, float previewTime, float checkTime); // ‹——£ƒJ[ƒu‚ÌƒOƒ‰ƒt
+	// == æç”» == //
+	void DrawGraph(const DistanceCurve& curve, float clipLength, float previewTime, float checkTime); // è·é›¢ã‚«ãƒ¼ãƒ–ã®ã‚°ãƒ©ãƒ•
 	void DrawDetailPanel(const std::string& clipName, const DistanceCurve& curve, float clipLength, float checkTime,
-		AnimatorComponent& animator, StudioContext& context);                                         // ‰E‘¤‚ÌÚ×ƒpƒlƒ‹
+		AnimatorComponent& animator, StudioContext& context);                                         // å³å´ã®è©³ç´°ãƒ‘ãƒãƒ«
 	void DrawRegisteredList();
 
-	// == ŒvZ == //
-	static float CalcCheckTime(const DistanceMatchClipSetting* setting, const DistanceCurve& curve, float distance); // Šm”F—“‚Ì‹——£‚©‚ç‚ğ‹tˆø‚«‚·‚é
+	// == è¨ˆç®— == //
+	static float CalcCheckTime(const DistanceMatchClipSetting* setting, const DistanceCurve& curve, float distance); // ç¢ºèªæ¬„ã®è·é›¢ã‹ã‚‰æ™‚åˆ»ã‚’é€†å¼•ãã™ã‚‹
 
-	void Load(const std::string& modelPath); // “Ç‚İ‚İ
-	void Save(const std::string& modelPath); // •Û‘¶
+	void Load(const std::string& modelPath); // èª­ã¿è¾¼ã¿
+	void Save(const std::string& modelPath); // ä¿å­˜
 };

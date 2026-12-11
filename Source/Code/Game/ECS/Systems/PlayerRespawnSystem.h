@@ -1,9 +1,9 @@
-#pragma once
+ï»¿#pragma once
 #pragma once
 #include "entt.hpp"
 #include "Game/ECS/Components/PlayerRespawnComponent.h"
 
-// —‰º‚µ‚½‚çA•‚­‚µ‚ÄŠJnˆÊ’u‚Ö–ß‚·
+// è½ä¸‹ã—ãŸã‚‰ã€é»’ãã—ã¦é–‹å§‹ä½ç½®ã¸æˆ»ã™
 class PlayerRespawnSystem
 {
 public:

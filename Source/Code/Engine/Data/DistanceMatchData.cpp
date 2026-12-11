@@ -1,10 +1,10 @@
-#include "DistanceMatchData.h"
+ï»¿#include "DistanceMatchData.h"
 #include "Engine/Data/DataFileKind.h"
 #include <algorithm> 
 
 namespace
 {
-	// ƒ‚[ƒh‚ğ•¶š—ñ‚É
+	// ãƒ¢ãƒ¼ãƒ‰ã‚’æ–‡å­—åˆ—ã«
 	const char* ModeToString(DistanceMatchMode mode)
 	{
 		switch (mode)
@@ -14,7 +14,7 @@ namespace
 		}
 	}
 
-	// •¶š—ñ‚ğƒ‚[ƒh‚É
+	// æ–‡å­—åˆ—ã‚’ãƒ¢ãƒ¼ãƒ‰ã«
 	DistanceMatchMode ModeFromString(const std::string& s)
 	{
 		if (s == "Stop") return DistanceMatchMode::Stop;
@@ -22,7 +22,7 @@ namespace
 	}
 }
 
-// w’è‚µ‚½ƒNƒŠƒbƒv‚Ìİ’è‚ğ’T‚·
+// æŒ‡å®šã—ãŸã‚¯ãƒªãƒƒãƒ—ã®è¨­å®šã‚’æ¢ã™
 DistanceMatchClipSetting* DistanceMatchData::Find(const std::string& clipName)
 {
 	for (auto& clip : clips)
@@ -40,7 +40,7 @@ const DistanceMatchClipSetting* DistanceMatchData::Find(const std::string& clipN
 	return nullptr;
 }
 
-// •Û‘¶
+// ä¿å­˜
 nlohmann::ordered_json DistanceMatchData::ToJson() const
 {
 	nlohmann::ordered_json j;
@@ -57,7 +57,7 @@ nlohmann::ordered_json DistanceMatchData::ToJson() const
 	return j;
 }
 
-// “Ç‚İ‚İ
+// èª­ã¿è¾¼ã¿
 void DistanceMatchData::FromJson(const nlohmann::json& j)
 {
 	clips.clear();
@@ -73,37 +73,37 @@ void DistanceMatchData::FromJson(const nlohmann::json& j)
 	}
 }
 
-// “ª‚©‚ç distance i‚ñ‚¾
+// é ­ã‹ã‚‰ distance é€²ã‚“ã æ™‚åˆ»
 float DistanceCurve::TimeAtDistance(float distance) const
 {
 	if (!IsValid()) return 0.0f;
 
-	// ”ÍˆÍŠO‚Í’[‚ÉŠñ‚¹‚é
+	// ç¯„å›²å¤–ã¯ç«¯ã«å¯„ã›ã‚‹
 	if (distance <= 0.0f)          return times.front();
 	if (distance >= totalDistance) return moveEndTime;
 
-	// distance ˆÈã‚É‚È‚éÅ‰‚ÌƒL[‚ğ’T‚·
+	// distance ä»¥ä¸Šã«ãªã‚‹æœ€åˆã®ã‚­ãƒ¼ã‚’æ¢ã™
 	const auto it = std::lower_bound(distances.begin(), distances.end(), distance);
 	const size_t i = (size_t)(it - distances.begin());
 
-	// 1‚Â‘O‚ÌƒL[‚Æ‚ÌŠÔ‚ÅüŒ`•âŠÔ‚·‚é
+	// 1ã¤å‰ã®ã‚­ãƒ¼ã¨ã®é–“ã§ç·šå½¢è£œé–“ã™ã‚‹
 	const float d0 = distances[i - 1];
 	const float d1 = distances[i];
 	const float rate = (distance - d0) / (d1 - d0);
 	const float time = times[i - 1] + (times[i] - times[i - 1]) * rate;
 
-	// ˆÚ“®‚ÌI‚í‚è‚æ‚èŒã‚É‚Ís‚©‚È‚¢
+	// ç§»å‹•ã®çµ‚ã‚ã‚Šã‚ˆã‚Šå¾Œã«ã¯è¡Œã‹ãªã„
 	return (std::min)(time, moveEndTime);
 
 }
 
-// ˆÚ“®‚ÌI‚í‚è‚Ü‚Åc‚è remaining ‚Ì
+// ç§»å‹•ã®çµ‚ã‚ã‚Šã¾ã§æ®‹ã‚Š remaining ã®æ™‚åˆ»
 float DistanceCurve::TimeAtRemainingDistance(float remaining) const
 {
 	return TimeAtDistance(totalDistance - remaining);
 }
 
-// ƒ‚ƒfƒ‹ƒpƒX‚©‚ç•Û‘¶æ‚ÌƒpƒX‚ğ‘g‚İ—§‚Ä‚é
+// ãƒ¢ãƒ‡ãƒ«ãƒ‘ã‚¹ã‹ã‚‰ä¿å­˜å…ˆã®ãƒ‘ã‚¹ã‚’çµ„ã¿ç«‹ã¦ã‚‹
 std::string DistanceMatchData::GetFilePath(const std::string& modelPath)
 {
 	return GetModelDataFilePath(modelPath, DataFileKind::DistanceMatch);

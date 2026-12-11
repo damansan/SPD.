@@ -1,20 +1,20 @@
-#pragma once
+ï»¿#pragma once
 #include <DirectXMath.h>
 #include "Engine/ECS/Reflect.h"
 
-// ‹——£‡‚í‚¹‚ğg‚¤ƒGƒ“ƒeƒBƒeƒB‚É•t‚¯‚é
+// è·é›¢åˆã‚ã›ã‚’ä½¿ã†ã‚¨ãƒ³ãƒ†ã‚£ãƒ†ã‚£ã«ä»˜ã‘ã‚‹
 struct DistanceMatchComponent
 {
 	REFLECT_BEGIN(DistanceMatchComponent, "Distance Match")
 
-		REFLECT_FIELD(bool, enabled, (true), ("Enabled")) // g‚¤‚©
-		REFLECT_FIELD(bool, active, (false), ("Active", 0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // ¡‚ÌƒNƒŠƒbƒv‚Å‹——£‡‚í‚¹‚ğ‚µ‚Ä‚¢‚é‚©
-		REFLECT_FIELD(float, traveledDistance, (0.0f), ("Traveled", 0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // ƒNƒŠƒbƒv‚ªn‚Ü‚Á‚Ä‚©‚çi‚ñ‚¾‹——£
-		REFLECT_FIELD(float, matchedTime, (0.0f), ("Matched Time", 0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // ‹——£‚©‚ç‹tˆø‚«‚µ‚½
+		REFLECT_FIELD(bool, enabled, (true), ("Enabled")) // ä½¿ã†ã‹
+		REFLECT_FIELD(bool, active, (false), ("Active", 0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // ä»Šã®ã‚¯ãƒªãƒƒãƒ—ã§è·é›¢åˆã‚ã›ã‚’ã—ã¦ã„ã‚‹ã‹
+		REFLECT_FIELD(float, traveledDistance, (0.0f), ("Traveled", 0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // ã‚¯ãƒªãƒƒãƒ—ãŒå§‹ã¾ã£ã¦ã‹ã‚‰é€²ã‚“ã è·é›¢
+		REFLECT_FIELD(float, matchedTime, (0.0f), ("Matched Time", 0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // è·é›¢ã‹ã‚‰é€†å¼•ãã—ãŸæ™‚åˆ»
 
 		REFLECT_END()
 
-		// ‘O‚ÌƒtƒŒ[ƒ€‚ÌˆÊ’u
+		// å‰ã®ãƒ•ãƒ¬ãƒ¼ãƒ ã®ä½ç½®
 		DirectX::XMFLOAT3 lastPosition{ 0.0f, 0.0f, 0.0f };
-	bool hasLastPosition{ false }; // lastPosition ‚ª“ü‚Á‚Ä‚¢‚é‚©
+	bool hasLastPosition{ false }; // lastPosition ãŒå…¥ã£ã¦ã„ã‚‹ã‹
 };

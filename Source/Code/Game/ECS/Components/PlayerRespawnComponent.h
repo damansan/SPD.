@@ -1,26 +1,26 @@
-#pragma once
+ï»¿#pragma once
 #include <DirectXMath.h>
 #include "Engine/ECS/Reflect.h"
 
-// —‰º‚©‚ç‚Ì•œ‹A
+// è½ä¸‹ã‹ã‚‰ã®å¾©å¸°
 struct PlayerRespawnComponent
 {
 	REFLECT_BEGIN(PlayerRespawnComponent, "Player Respawn")
 
-		// İ’è
-		REFLECT_FIELD(float, killY, (-20.0f), ("Kill Y", -1000.0f, 1000.0f)) // ‚±‚ê‚æ‚è‰º‚Å•œ‹A
-		REFLECT_FIELD(float, fadeOutTime, (0.6f), ("Fade Out Time", 0.01f, 5.0f)) // •‚­‚È‚é‚Ü‚Å‚ÌŠÔ
-		REFLECT_FIELD(float, fadeInTime, (0.6f), ("Fade In Time", 0.01f, 5.0f)) // –ß‚é‚Ü‚Å‚ÌŠÔ
-		REFLECT_FIELD(float, blackTime, (0.5f), ("Black Time", 0.0f, 5.0f)) // ^‚ÁˆÃ‚Å‘Ò‚ÂŠÔ
+		// è¨­å®š
+		REFLECT_FIELD(float, killY, (-20.0f), ("Kill Y", -1000.0f, 1000.0f)) // ã“ã‚Œã‚ˆã‚Šä¸‹ã§å¾©å¸°
+		REFLECT_FIELD(float, fadeOutTime, (0.6f), ("Fade Out Time", 0.01f, 5.0f)) // é»’ããªã‚‹ã¾ã§ã®æ™‚é–“
+		REFLECT_FIELD(float, fadeInTime, (0.6f), ("Fade In Time", 0.01f, 5.0f)) // æˆ»ã‚‹ã¾ã§ã®æ™‚é–“
+		REFLECT_FIELD(float, blackTime, (0.5f), ("Black Time", 0.0f, 5.0f)) // çœŸã£æš—ã§å¾…ã¤æ™‚é–“
 
-		// ó‘Ô
-		REFLECT_FIELD(bool, respawning, (false), ("Respawning", 0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // ƒtƒF[ƒhƒAƒEƒg’†
-		REFLECT_FIELD(float, fade, (0.0f), ("Fade", 0.0f, 0.0f, 0.01f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // 0=’Êí 1=^‚Á•
-		REFLECT_FIELD(float, blackTimer, (0.0f), ("Black Timer", 0.0f, 0.0f, 0.01f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // ^‚ÁˆÃ‚Ìc‚èŠÔ
+		// çŠ¶æ…‹
+		REFLECT_FIELD(bool, respawning, (false), ("Respawning", 0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆä¸­
+		REFLECT_FIELD(float, fade, (0.0f), ("Fade", 0.0f, 0.0f, 0.01f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // 0=é€šå¸¸ 1=çœŸã£é»’
+		REFLECT_FIELD(float, blackTimer, (0.0f), ("Black Timer", 0.0f, 0.0f, 0.01f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // çœŸã£æš—ã®æ®‹ã‚Šæ™‚é–“
 
 		REFLECT_END()
 
-		// –ß‚éêŠi•Û‘¶‚µ‚È‚¢j
+		// æˆ»ã‚‹å ´æ‰€ï¼ˆä¿å­˜ã—ãªã„ï¼‰
 		DirectX::XMFLOAT3 spawnPosition = { 0.0f, 0.0f, 0.0f };
 	bool hasSpawn = false;
 };

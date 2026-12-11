@@ -1,53 +1,53 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <vector>
 #include <json.hpp>
 
-// ‚Ç‚Ì‹——£‚ÅÄ¶ˆÊ’u‚ğŒˆ‚ß‚é‚©
+// ã©ã®è·é›¢ã§å†ç”Ÿä½ç½®ã‚’æ±ºã‚ã‚‹ã‹
 enum class DistanceMatchMode
 {
-	Start,	// “®‚«o‚µ‚Ä‚©‚çi‚ñ‚¾‹——£
-	Stop,	// ’â~’n“_‚Ü‚Å‚Ìc‚è‹——£
+	Start,	// å‹•ãå‡ºã—ã¦ã‹ã‚‰é€²ã‚“ã è·é›¢
+	Stop,	// åœæ­¢åœ°ç‚¹ã¾ã§ã®æ®‹ã‚Šè·é›¢
 };
 
-// 1ƒNƒŠƒbƒv•ª‚Ìİ’è
+// 1ã‚¯ãƒªãƒƒãƒ—åˆ†ã®è¨­å®š
 struct DistanceMatchClipSetting
 {
 	std::string       clipName;
 	DistanceMatchMode mode = DistanceMatchMode::Start;
 };
 
-// 1ƒNƒŠƒbƒv•ª‚Ì‹——£ƒJ[ƒu
+// 1ã‚¯ãƒªãƒƒãƒ—åˆ†ã®è·é›¢ã‚«ãƒ¼ãƒ–
 struct DistanceCurve
 {
-	std::vector<float> times;      // ƒL[ƒtƒŒ[ƒ€‚Ì
-	std::vector<float> distances;  // ‚»‚Ì‚Ü‚Å‚Ì—İŒv‚Ì“¹‚Ì‚è
-	float totalDistance = 0.0f;    // ÅŒã‚Ü‚Åi‚ñ‚¾‚Æ‚«‚Ì‹——£
-	float moveEndTime = 0.0f;    // ˆÚ“®‚ªI‚í‚Á‚½
+	std::vector<float> times;      // ã‚­ãƒ¼ãƒ•ãƒ¬ãƒ¼ãƒ ã®æ™‚åˆ»
+	std::vector<float> distances;  // ãã®æ™‚åˆ»ã¾ã§ã®ç´¯è¨ˆã®é“ã®ã‚Š
+	float totalDistance = 0.0f;    // æœ€å¾Œã¾ã§é€²ã‚“ã ã¨ãã®è·é›¢
+	float moveEndTime = 0.0f;    // ç§»å‹•ãŒçµ‚ã‚ã£ãŸæ™‚åˆ»
 
-	// ‹——£‚ª“ü‚Á‚Ä‚¢‚é‚©
+	// è·é›¢ãŒå…¥ã£ã¦ã„ã‚‹ã‹
 	bool IsValid() const { return times.size() >= 2 && totalDistance > 0.0f; }
 
-	// “ª‚©‚ç distance i‚ñ‚¾
+	// é ­ã‹ã‚‰ distance é€²ã‚“ã æ™‚åˆ»
 	float TimeAtDistance(float distance) const;
 
-	// ˆÚ“®‚ÌI‚í‚è‚Ü‚Åc‚è remaining ‚Ì
+	// ç§»å‹•ã®çµ‚ã‚ã‚Šã¾ã§æ®‹ã‚Š remaining ã®æ™‚åˆ»
 	float TimeAtRemainingDistance(float remaining) const;
 };
 
-// ƒ‚ƒfƒ‹1‘Ì•ª‚Ìİ’è‚ğ‚Ü‚Æ‚ß‚½‚à‚Ì
+// ãƒ¢ãƒ‡ãƒ«1ä½“åˆ†ã®è¨­å®šã‚’ã¾ã¨ã‚ãŸã‚‚ã®
 class DistanceMatchData
 {
 public:
 	std::vector<DistanceMatchClipSetting> clips;
 
-	// w’è‚µ‚½ƒNƒŠƒbƒv‚Ìİ’è‚ğ’T‚·
+	// æŒ‡å®šã—ãŸã‚¯ãƒªãƒƒãƒ—ã®è¨­å®šã‚’æ¢ã™
 	DistanceMatchClipSetting* Find(const std::string& clipName);
 	const DistanceMatchClipSetting* Find(const std::string& clipName) const;
 
 	nlohmann::ordered_json ToJson() const;
 	void FromJson(const nlohmann::json& j);
 
-	// ƒ‚ƒfƒ‹ƒpƒX‚©‚ç•Û‘¶æ‚ÌƒpƒX‚ğ‘g‚İ—§‚Ä‚é
+	// ãƒ¢ãƒ‡ãƒ«ãƒ‘ã‚¹ã‹ã‚‰ä¿å­˜å…ˆã®ãƒ‘ã‚¹ã‚’çµ„ã¿ç«‹ã¦ã‚‹
 	static std::string GetFilePath(const std::string& modelPath);
 };

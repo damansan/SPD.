@@ -1,4 +1,4 @@
-#include "StudioDistanceMatch.h"
+ï»¿#include "StudioDistanceMatch.h"
 #include "Engine/ECS/Components/SkinnedMeshComponent.h"
 #include "Engine/ECS/Components/AnimatorComponent.h"
 #include "Engine/Resource/DistanceCurveBuilder.h"
@@ -9,7 +9,7 @@
 
 namespace
 {
-	// w’è‚Ü‚Å‚Éi‚ñ‚¾‹——£
+	// æŒ‡å®šæ™‚åˆ»ã¾ã§ã«é€²ã‚“ã è·é›¢
 	float DistanceAtTime(const DistanceCurve& curve, float time)
 	{
 		if (!curve.IsValid()) return 0.0f;
@@ -29,7 +29,7 @@ namespace
 		return curve.totalDistance;
 	}
 
-	// –Ú·‚è‚ÌŠÔŠu
+	// ç›®ç››ã‚Šã®é–“éš”
 	float CalcGridStep(float range)
 	{
 		if (range <= 1.0f) return 0.25f;
@@ -38,14 +38,14 @@ namespace
 		return 2.0f;
 	}
 
-	// ƒ‚[ƒh‚Ì•\¦–¼
+	// ãƒ¢ãƒ¼ãƒ‰ã®è¡¨ç¤ºå
 	const char* ModeName(DistanceMatchMode mode)
 	{
 		return (mode == DistanceMatchMode::Stop) ? "Stop" : "Start";
 	}
 }
 
-// ImGui•`‰æ
+// ImGuiæç”»
 void StudioDistanceMatch::DrawGUI(entt::registry& registry, StudioContext& context)
 {
 	if (!context.showDistanceMatch) return;
@@ -71,7 +71,7 @@ void StudioDistanceMatch::DrawGUI(entt::registry& registry, StudioContext& conte
 		return;
 	}
 
-	// ƒ‚ƒfƒ‹‚ªØ‚è‘Ö‚í‚Á‚½‚ç“Ç‚İ‚İ’¼‚·
+	// ãƒ¢ãƒ‡ãƒ«ãŒåˆ‡ã‚Šæ›¿ã‚ã£ãŸã‚‰èª­ã¿è¾¼ã¿ç›´ã™
 	if (loadedModelPath != context.currentModelPath)
 	{
 		Load(context.currentModelPath);
@@ -84,10 +84,10 @@ void StudioDistanceMatch::DrawGUI(entt::registry& registry, StudioContext& conte
 		return;
 	}
 
-	// –¼‘O‚ÍƒRƒs[‚µ‚Ä‚¨‚­
+	// åå‰ã¯ã‚³ãƒ”ãƒ¼ã—ã¦ãŠã
 	const std::string clipName = animator.currentAnimation;
 
-	// Ä¶‚Ég‚Á‚Ä‚¢‚éƒNƒŠƒbƒv‚ğ’T‚·
+	// å†ç”Ÿã«ä½¿ã£ã¦ã„ã‚‹ã‚¯ãƒªãƒƒãƒ—ã‚’æ¢ã™
 	const Model::Animation* animation = nullptr;
 	for (const auto& anim : skinned.model->GetPlaybackAnimations(animator.usePreview))
 	{
@@ -101,16 +101,16 @@ void StudioDistanceMatch::DrawGUI(entt::registry& registry, StudioContext& conte
 		return;
 	}
 
-	// ƒJ[ƒu‚Í–ˆƒtƒŒ[ƒ€ì‚è’¼‚·
+	// ã‚«ãƒ¼ãƒ–ã¯æ¯ãƒ•ãƒ¬ãƒ¼ãƒ ä½œã‚Šç›´ã™
 	const DistanceCurve curve = DistanceCurveBuilder::Build(*animation, skinned.model->GetRootNodeIndex());
 	const float clipLength = animation->secondsLength;
 
-	// Šm”F—“‚Ì‚ÍAƒOƒ‰ƒt‚ÆÚ×ƒpƒlƒ‹‚Ì—¼•û‚Åg‚¤‚Ì‚Å1‰ñ‚¾‚¯‹‚ß‚é
+	// ç¢ºèªæ¬„ã®æ™‚åˆ»ã¯ã€ã‚°ãƒ©ãƒ•ã¨è©³ç´°ãƒ‘ãƒãƒ«ã®ä¸¡æ–¹ã§ä½¿ã†ã®ã§1å›ã ã‘æ±‚ã‚ã‚‹
 	const float checkTime = CalcCheckTime(data.Find(clipName), curve, checkDistance);
 
 	const float detailPanelWidth = 220.0f;
 
-	// ¶:ƒOƒ‰ƒt‚Æˆê——
+	// å·¦:ã‚°ãƒ©ãƒ•ã¨ä¸€è¦§
 	ImGui::BeginChild("DistanceMatchGraphArea", ImVec2(-detailPanelWidth, 0.0f));
 	ImGui::TextDisabled("Clip: %s", clipName.c_str());
 	ImGui::Separator();
@@ -121,7 +121,7 @@ void StudioDistanceMatch::DrawGUI(entt::registry& registry, StudioContext& conte
 
 	ImGui::SameLine();
 
-	// ‰E:Ú×ƒpƒlƒ‹
+	// å³:è©³ç´°ãƒ‘ãƒãƒ«
 	ImGui::BeginChild("DistanceMatchDetail", ImVec2(detailPanelWidth, 0.0f), true);
 	DrawDetailPanel(clipName, curve, clipLength, checkTime, animator, context);
 	ImGui::EndChild();
@@ -129,20 +129,20 @@ void StudioDistanceMatch::DrawGUI(entt::registry& registry, StudioContext& conte
 	ImGui::End();
 }
 
-// Šm”F—“‚Ì‹——£‚©‚ç‚ğ‹tˆø‚«‚·‚é
+// ç¢ºèªæ¬„ã®è·é›¢ã‹ã‚‰æ™‚åˆ»ã‚’é€†å¼•ãã™ã‚‹
 float StudioDistanceMatch::CalcCheckTime(const DistanceMatchClipSetting* setting, const DistanceCurve& curve, float distance)
 {
 	if (!curve.IsValid()) return -1.0f;
 
-	// –¢“o˜^‚ÌƒNƒŠƒbƒv‚Í Start ‚Æ‚µ‚ÄŒ©‚é
+	// æœªç™»éŒ²ã®ã‚¯ãƒªãƒƒãƒ—ã¯ Start ã¨ã—ã¦è¦‹ã‚‹
 	const bool isStop = (setting && setting->mode == DistanceMatchMode::Stop);
 	return isStop ? curve.TimeAtRemainingDistance(distance) : curve.TimeAtDistance(distance);
 }
 
-// “Ç‚İ‚İ
+// èª­ã¿è¾¼ã¿
 void StudioDistanceMatch::Load(const std::string& modelPath)
 {
-	// –³‚¢E‰ó‚ê‚Ä‚¢‚é‚Æ‚«‚Í‰Šú’l‚ª•Ô‚éB–³‚­‚Ä•’Ê‚Ìƒtƒ@ƒCƒ‹‚È‚Ì‚ÅAƒƒO‚Ío‚³‚È‚¢
+	// ç„¡ã„ãƒ»å£Šã‚Œã¦ã„ã‚‹ã¨ãã¯åˆæœŸå€¤ãŒè¿”ã‚‹ã€‚ç„¡ãã¦æ™®é€šã®ãƒ•ã‚¡ã‚¤ãƒ«ãªã®ã§ã€ãƒ­ã‚°ã¯å‡ºã•ãªã„
 	data = fileCache.GetOrLoad(DistanceMatchData::GetFilePath(modelPath),
 		[](DistanceMatchData& d, const nlohmann::json& j) { d.FromJson(j); }, JsonMissingLog::Silent);
 
@@ -150,7 +150,7 @@ void StudioDistanceMatch::Load(const std::string& modelPath)
 	isDirty = false;
 }
 
-// •Û‘¶
+// ä¿å­˜
 void StudioDistanceMatch::Save(const std::string& modelPath)
 {
 	if (modelPath.empty()) return;
@@ -162,7 +162,7 @@ void StudioDistanceMatch::Save(const std::string& modelPath)
 	}
 }
 
-// ‹——£ƒJ[ƒu‚ÌƒOƒ‰ƒt
+// è·é›¢ã‚«ãƒ¼ãƒ–ã®ã‚°ãƒ©ãƒ•
 void StudioDistanceMatch::DrawGraph(const DistanceCurve& curve, float clipLength, float previewTime, float checkTime)
 {
 	ImGui::Text("Distance Curve");
@@ -173,17 +173,17 @@ void StudioDistanceMatch::DrawGraph(const DistanceCurve& curve, float clipLength
 		return;
 	}
 
-	// •`‚­”ÍˆÍ
+	// æãç¯„å›²
 	const ImVec2 graphMin = ImGui::GetCursorScreenPos();
 	const float graphWidth = ImGui::GetContentRegionAvail().x;
 	const float graphHeight = 220.0f;
 
-	// ƒpƒlƒ‹‚ª‹·‚·‚¬‚é‚Æ InvisibleButton ‚ªƒTƒCƒY0‚Å~‚Ü‚é‚Ì‚ÅA•`‚©‚È‚¢
+	// ãƒ‘ãƒãƒ«ãŒç‹­ã™ãã‚‹ã¨ InvisibleButton ãŒã‚µã‚¤ã‚º0ã§æ­¢ã¾ã‚‹ã®ã§ã€æã‹ãªã„
 	if (graphWidth < 10.0f) return;
 
 	const ImVec2 graphMax(graphMin.x + graphWidth, graphMin.y + graphHeight);
 
-	// ã‚É1Š„‚Ì—]”’‚ğæ‚é
+	// ä¸Šã«1å‰²ã®ä½™ç™½ã‚’å–ã‚‹
 	const float distanceMax = curve.totalDistance * 1.1f;
 
 	auto timeToX = [&](float time)
@@ -192,17 +192,17 @@ void StudioDistanceMatch::DrawGraph(const DistanceCurve& curve, float clipLength
 		};
 	auto distanceToY = [&](float distance)
 		{
-			return graphMax.y - std::clamp(distance / distanceMax, 0.0f, 1.0f) * graphHeight; // ã‚És‚­‚Ù‚Ç‰“‚¢
+			return graphMax.y - std::clamp(distance / distanceMax, 0.0f, 1.0f) * graphHeight; // ä¸Šã«è¡Œãã»ã©é ã„
 		};
 
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	dl->AddRectFilled(graphMin, graphMax, IM_COL32(30, 30, 30, 255));
 
-	// ˆÚ“®‚ÌI‚í‚è‚æ‚èŒã‚ğ”–‚­“h‚é
+	// ç§»å‹•ã®çµ‚ã‚ã‚Šã‚ˆã‚Šå¾Œã‚’è–„ãå¡—ã‚‹
 	const float moveEndX = timeToX(curve.moveEndTime);
 	dl->AddRectFilled(ImVec2(moveEndX, graphMin.y), graphMax, IM_COL32(60, 55, 30, 120));
 
-	// ‰¡‚Ì–Ú·‚è
+	// æ¨ªã®ç›®ç››ã‚Š
 	const float distanceStep = CalcGridStep(distanceMax);
 	for (float d = 0.0f; d <= distanceMax; d += distanceStep)
 	{
@@ -214,7 +214,7 @@ void StudioDistanceMatch::DrawGraph(const DistanceCurve& curve, float clipLength
 		dl->AddText(ImVec2(graphMin.x + 4.0f, y - 14.0f), IM_COL32(160, 160, 160, 255), label);
 	}
 
-	// c‚Ì–Ú·‚è
+	// ç¸¦ã®ç›®ç››ã‚Š
 	const float timeStep = CalcGridStep(clipLength);
 	for (float t = timeStep; t < clipLength; t += timeStep)
 	{
@@ -226,7 +226,7 @@ void StudioDistanceMatch::DrawGraph(const DistanceCurve& curve, float clipLength
 		dl->AddText(ImVec2(x + 2.0f, graphMax.y - 14.0f), IM_COL32(130, 130, 130, 255), label);
 	}
 
-	// ƒJ[ƒu–{‘Ì
+	// ã‚«ãƒ¼ãƒ–æœ¬ä½“
 	std::vector<ImVec2> points;
 	points.reserve(curve.times.size());
 	for (size_t i = 0; i < curve.times.size(); ++i)
@@ -235,21 +235,21 @@ void StudioDistanceMatch::DrawGraph(const DistanceCurve& curve, float clipLength
 	}
 	dl->AddPolyline(points.data(), (int)points.size(), IM_COL32(120, 170, 255, 255), 0, 2.0f);
 
-	// ˆÚ“®‚ÌI‚í‚è
+	// ç§»å‹•ã®çµ‚ã‚ã‚Š
 	dl->AddLine(ImVec2(moveEndX, graphMin.y), ImVec2(moveEndX, graphMax.y), IM_COL32(230, 200, 60, 220), 1.5f);
 
-	// Ä¶ˆÊ’u
+	// å†ç”Ÿä½ç½®
 	const float playheadX = timeToX(previewTime);
 	dl->AddLine(ImVec2(playheadX, graphMin.y), ImVec2(playheadX, graphMax.y), IM_COL32(220, 60, 60, 220), 1.5f);
 
-	// Šm”F—“‚Ì“_
+	// ç¢ºèªæ¬„ã®ç‚¹
 	if (checkTime >= 0.0f)
 	{
 		const ImVec2 p(timeToX(checkTime), distanceToY(DistanceAtTime(curve, checkTime)));
 		dl->AddCircleFilled(p, 5.0f, IM_COL32(80, 220, 120, 255));
 	}
 
-	// ƒOƒ‰ƒt‘S‘Ì‚Ì“–‚½‚è”»’è
+	// ã‚°ãƒ©ãƒ•å…¨ä½“ã®å½“ãŸã‚Šåˆ¤å®š
 	ImGui::InvisibleButton("DistanceGraph", ImVec2(graphWidth, graphHeight));
 	if (ImGui::IsItemHovered())
 	{
@@ -259,11 +259,11 @@ void StudioDistanceMatch::DrawGraph(const DistanceCurve& curve, float clipLength
 	}
 }
 
-// ‰E‘¤‚ÌÚ×ƒpƒlƒ‹
+// å³å´ã®è©³ç´°ãƒ‘ãƒãƒ«
 void StudioDistanceMatch::DrawDetailPanel(const std::string& clipName, const DistanceCurve& curve, float clipLength, float checkTime,
 	AnimatorComponent& animator, StudioContext& context)
 {
-	// •Û‘¶
+	// ä¿å­˜
 	if (ImGui::Button(isDirty ? "Save *###Save" : "Save###Save", ImVec2(-1.0f, 0.0f)))
 	{
 		Save(context.currentModelPath);
@@ -271,11 +271,11 @@ void StudioDistanceMatch::DrawDetailPanel(const std::string& clipName, const Dis
 
 	ImGui::Separator();
 
-	// ---- “o˜^ ----
+	// ---- ç™»éŒ² ----
 	DistanceMatchClipSetting* setting = data.Find(clipName);
 	const bool hasDistance = curve.IsValid();
 
-	// ‹——£‚ª–³‚¢ƒNƒŠƒbƒv‚ÍV‚µ‚­“o˜^‚Å‚«‚È‚¢
+	// è·é›¢ãŒç„¡ã„ã‚¯ãƒªãƒƒãƒ—ã¯æ–°ã—ãç™»éŒ²ã§ããªã„
 	bool use = (setting != nullptr);
 	ImGui::BeginDisabled(!hasDistance && !use);
 	if (ImGui::Checkbox("Use", &use))
@@ -295,7 +295,7 @@ void StudioDistanceMatch::DrawDetailPanel(const std::string& clipName, const Dis
 		}
 		isDirty = true;
 
-		// ’Ç‰ÁEíœ‚Å”z—ñ‚ª“®‚­‚Ì‚ÅAw‚µ‚Ä‚¢‚½æ‚ğ’T‚µ’¼‚·
+		// è¿½åŠ ãƒ»å‰Šé™¤ã§é…åˆ—ãŒå‹•ãã®ã§ã€æŒ‡ã—ã¦ã„ãŸå…ˆã‚’æ¢ã—ç›´ã™
 		setting = data.Find(clipName);
 	}
 	ImGui::EndDisabled();
@@ -305,7 +305,7 @@ void StudioDistanceMatch::DrawDetailPanel(const std::string& clipName, const Dis
 		ImGui::TextDisabled("No root movement.");
 	}
 
-	// ƒ‚[ƒh
+	// ãƒ¢ãƒ¼ãƒ‰
 	if (setting)
 	{
 		int mode = (setting->mode == DistanceMatchMode::Stop) ? 1 : 0;
@@ -319,14 +319,14 @@ void StudioDistanceMatch::DrawDetailPanel(const std::string& clipName, const Dis
 
 	ImGui::Separator();
 
-	// ---- î•ñ ----
+	// ---- æƒ…å ± ----
 	ImGui::Text("Total    %.3f m", curve.totalDistance);
 	ImGui::Text("MoveEnd  %.3f s", curve.moveEndTime);
 	ImGui::Text("Length   %.3f s", clipLength);
 
 	ImGui::Separator();
 
-	// ---- Šm”F ----
+	// ---- ç¢ºèª ----
 	if (!hasDistance) return;
 
 	const bool isStop = (setting && setting->mode == DistanceMatchMode::Stop);
@@ -337,7 +337,7 @@ void StudioDistanceMatch::DrawDetailPanel(const std::string& clipName, const Dis
 
 	ImGui::Text("-> %.3f s", checkTime);
 
-	// ‚»‚Ì‚Ìƒ|[ƒY‚ğŒ©‚é(Animator ‚ÌƒXƒ‰ƒCƒ_[‚Æ“¯‚¶è‡)
+	// ãã®æ™‚åˆ»ã®ãƒãƒ¼ã‚ºã‚’è¦‹ã‚‹(Animator ã®ã‚¹ãƒ©ã‚¤ãƒ€ãƒ¼ã¨åŒã˜æ‰‹é †)
 	if (ImGui::Button("Go to Pose", ImVec2(-1.0f, 0.0f)))
 	{
 		animator.animationTime = checkTime;
@@ -347,7 +347,7 @@ void StudioDistanceMatch::DrawDetailPanel(const std::string& clipName, const Dis
 	}
 }
 
-// “o˜^Ï‚İƒNƒŠƒbƒv‚Ìˆê——
+// ç™»éŒ²æ¸ˆã¿ã‚¯ãƒªãƒƒãƒ—ã®ä¸€è¦§
 void StudioDistanceMatch::DrawRegisteredList()
 {
 	ImGui::Text("Registered (%d)", (int)data.clips.size());

@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "entt.hpp"
 #include "Engine/Core/JsonFileCache.h"
 #include "Engine/Data/DistanceMatchData.h"
@@ -15,9 +15,9 @@ public:
 private:
 	JsonFileCache<DistanceMatchData> dataCache;
 
-	// ‹——£ƒJ[ƒu‚ÌT‚¦
+	// è·é›¢ã‚«ãƒ¼ãƒ–ã®æ§ãˆ
 	std::map<std::pair<const Model*, std::string>, DistanceCurve> curveCache;
 
-	// T‚¦‚ª‚ ‚ê‚Î•Ô‚µA–³‚¯‚ê‚Îì‚Á‚ÄT‚¦‚é
+	// æ§ãˆãŒã‚ã‚Œã°è¿”ã—ã€ç„¡ã‘ã‚Œã°ä½œã£ã¦æ§ãˆã‚‹
 	const DistanceCurve& GetCurve(const Model& model, const Model::Animation& animation);
 };

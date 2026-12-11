@@ -1,9 +1,9 @@
-#include "DistanceCurveBuilder.h"
+ï»¿#include "DistanceCurveBuilder.h"
 #include <cmath>
 
 namespace
 {
-	// 1ƒL[‚Å‚±‚êˆÈ‰º‚µ‚©“®‚¢‚Ä‚¢‚È‚¯‚ê‚Îu~‚Ü‚Á‚Ä‚¢‚év‚Æ‚İ‚È‚·
+	// 1ã‚­ãƒ¼ã§ã“ã‚Œä»¥ä¸‹ã—ã‹å‹•ã„ã¦ã„ãªã‘ã‚Œã°ã€Œæ­¢ã¾ã£ã¦ã„ã‚‹ã€ã¨ã¿ãªã™
 	constexpr float kStillEpsilon = 0.001f;
 }
 
@@ -11,7 +11,7 @@ DistanceCurve DistanceCurveBuilder::Build(const Model::Animation& animation, int
 {
 	DistanceCurve curve;
 
-	// ƒ‹[ƒg‚ª–³‚¢EƒL[‚ª‘«‚è‚È‚¢‚È‚ç‹ó‚Ì‚Ü‚Ü(‹——£0‚ÌƒNƒŠƒbƒvˆµ‚¢)
+	// ãƒ«ãƒ¼ãƒˆãŒç„¡ã„ãƒ»ã‚­ãƒ¼ãŒè¶³ã‚Šãªã„ãªã‚‰ç©ºã®ã¾ã¾(è·é›¢0ã®ã‚¯ãƒªãƒƒãƒ—æ‰±ã„)
 	if (rootNodeIndex < 0 || rootNodeIndex >= (int)animation.nodeAnims.size()) return curve;
 	const auto& keys = animation.nodeAnims[rootNodeIndex].positionKeyframes;
 	if (keys.size() < 2) return curve;
@@ -19,7 +19,7 @@ DistanceCurve DistanceCurveBuilder::Build(const Model::Animation& animation, int
 	curve.times.reserve(keys.size());
 	curve.distances.reserve(keys.size());
 
-	// Å‰‚ÌƒL[‚Í‹——£0
+	// æœ€åˆã®ã‚­ãƒ¼ã¯è·é›¢0
 	float total = 0.0f;
 	curve.times.push_back(keys[0].seconds);
 	curve.distances.push_back(0.0f);
@@ -27,7 +27,7 @@ DistanceCurve DistanceCurveBuilder::Build(const Model::Animation& animation, int
 
 	for (size_t i = 1; i < keys.size(); ++i)
 	{
-		// …•½•ûŒü(XZ)‚ÌˆÚ“®—Ê‚¾‚¯‚ğ‘«‚·(ã‰º‚Ì—h‚ê‚Í‹——£‚ÉŠÜ‚ß‚È‚¢)
+		// æ°´å¹³æ–¹å‘(XZ)ã®ç§»å‹•é‡ã ã‘ã‚’è¶³ã™(ä¸Šä¸‹ã®æºã‚Œã¯è·é›¢ã«å«ã‚ãªã„)
 		const float dx = keys[i].value.x - keys[i - 1].value.x;
 		const float dz = keys[i].value.z - keys[i - 1].value.z;
 		const float step = std::sqrt(dx * dx + dz * dz);
@@ -36,7 +36,7 @@ DistanceCurve DistanceCurveBuilder::Build(const Model::Animation& animation, int
 		curve.times.push_back(keys[i].seconds);
 		curve.distances.push_back(total);
 
-		// ‚Ü‚¾“®‚¢‚Ä‚¢‚é‚È‚çAˆÚ“®‚ÌI‚í‚è‚ğXV‚·‚é
+		// ã¾ã å‹•ã„ã¦ã„ã‚‹ãªã‚‰ã€ç§»å‹•ã®çµ‚ã‚ã‚Šã‚’æ›´æ–°ã™ã‚‹
 		if (step > kStillEpsilon) curve.moveEndTime = keys[i].seconds;
 	}
 

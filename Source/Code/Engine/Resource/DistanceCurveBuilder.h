@@ -1,9 +1,9 @@
-#pragma once
+ï»¿#pragma once
 #include "Engine/Resource/Model.h"
 #include "Engine/Data/DistanceMatchData.h"
 
 namespace DistanceCurveBuilder
 {
-	// Ä‚«‚İŒã‚ÌƒNƒŠƒbƒv‚©‚çAƒ‹[ƒg‚Ì—İŒv‚Ì“¹‚Ì‚è‚ğì‚é
+	// ç„¼ãè¾¼ã¿å¾Œã®ã‚¯ãƒªãƒƒãƒ—ã‹ã‚‰ã€ãƒ«ãƒ¼ãƒˆã®ç´¯è¨ˆã®é“ã®ã‚Šã‚’ä½œã‚‹
 	DistanceCurve Build(const Model::Animation& animation, int rootNodeIndex);
 }

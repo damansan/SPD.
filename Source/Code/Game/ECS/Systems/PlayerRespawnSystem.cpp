@@ -1,4 +1,4 @@
-#include "PlayerRespawnSystem.h"
+ï»¿#include "PlayerRespawnSystem.h"
 
 #include "Engine/ECS/Components/TransformComponent.h"
 #include "Engine/ECS/Components/MovementComponent.h"
@@ -12,16 +12,16 @@ void PlayerRespawnSystem::Update(entt::registry& registry, float elapsedTime)
 		auto& respawn = view.get<PlayerRespawnComponent>(entity);
 		auto& transform = view.get<TransformComponent>(entity);
 		auto& ctrl = view.get<CharacterControllerComponent>(entity);
-		if (!ctrl.controller) continue; // Controller ‚ª‚Å‚«‚é‚Ü‚Å‘Ò‚Â
+		if (!ctrl.controller) continue; // Controller ãŒã§ãã‚‹ã¾ã§å¾…ã¤
 
-		// ‰‰ñF¡‚ÌˆÊ’u‚ğ–ß‚éêŠ‚Æ‚µ‚ÄŠo‚¦‚é
+		// åˆå›ï¼šä»Šã®ä½ç½®ã‚’æˆ»ã‚‹å ´æ‰€ã¨ã—ã¦è¦šãˆã‚‹
 		if (!respawn.hasSpawn)
 		{
 			respawn.spawnPosition = transform.position;
 			respawn.hasSpawn = true;
 		}
 
-		// —‚¿‚½‚çƒtƒF[ƒhƒAƒEƒgŠJn
+		// è½ã¡ãŸã‚‰ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆé–‹å§‹
 		if (!respawn.respawning && transform.position.y < respawn.killY)
 		{
 			respawn.respawning = true;
@@ -29,11 +29,11 @@ void PlayerRespawnSystem::Update(entt::registry& registry, float elapsedTime)
 
 		if (respawn.respawning)
 		{
-			// •‚­‚µ‚Ä‚¢‚­
+			// é»’ãã—ã¦ã„ã
 			respawn.fade += elapsedTime / respawn.fadeOutTime;
 			if (respawn.fade < 1.0f) continue;
 
-			// ^‚Á•‚É‚È‚Á‚½FŠJnˆÊ’u‚Ö’u‚«’¼‚·
+			// çœŸã£é»’ã«ãªã£ãŸï¼šé–‹å§‹ä½ç½®ã¸ç½®ãç›´ã™
 			respawn.fade = 1.0f;
 			respawn.respawning = false;
 			respawn.blackTimer = respawn.blackTime;
@@ -42,7 +42,7 @@ void PlayerRespawnSystem::Update(entt::registry& registry, float elapsedTime)
 			ctrl.controller->setFootPosition(physx::PxExtendedVec3(p.x, p.y, p.z));
 			transform.position = p;
 			transform.rotation = { 0.0f, 0.0f, 0.0f };
-			// —‰º‚Ì¨‚¢‚ğÁ‚·
+			// è½ä¸‹ã®å‹¢ã„ã‚’æ¶ˆã™
 			if (auto* movement = registry.try_get<MovementComponent>(entity))
 			{
 				movement->velocity = { 0.0f, 0.0f, 0.0f };
@@ -50,12 +50,12 @@ void PlayerRespawnSystem::Update(entt::registry& registry, float elapsedTime)
 		}
 		else if (respawn.blackTimer > 0.0f)
 		{
-			// ^‚ÁˆÃ‚Ì‚Ü‚Ü‘Ò‚Â
+			// çœŸã£æš—ã®ã¾ã¾å¾…ã¤
 			respawn.blackTimer -= elapsedTime;
 		}
 		else
 		{
-			// –ß‚µ‚Ä‚¢‚­
+			// æˆ»ã—ã¦ã„ã
 			respawn.fade -= elapsedTime / respawn.fadeInTime;
 			if (respawn.fade < 0.0f)
 			{
