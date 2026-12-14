@@ -31,11 +31,11 @@ struct PlayerLocomotionComponent
 	REFLECT_BEGIN(PlayerLocomotionComponent, "Player Locomotion")
 
 		// 設定値
-		REFLECT_FIELD(float, fallGraceTime, (0.1f), ("Fall Grace Time", 0.0f, 0.5f)) // 接地していない状態がこの時間続いたら、宙に浮いたとみなす
+		REFLECT_FIELD(float, fallGraceTime, (0.1f), ("接地していない時間がこの時間続いたら空中と見なす", 0.0f, 0.5f)) // 接地していない状態がこの時間続いたら、宙に浮いたとみなす
 
 		// 体の状態
-		REFLECT_FIELD(float, horizontalSpeed, (0.0f), ("Horizontal Speed", 0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // 今の水平の速さ(持ち越しを含む)
-		REFLECT_FIELD(float, verticalSpeed,   (0.0f), ("Vertical Speed",   0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // 今の縦の速さ
+		REFLECT_FIELD(float, horizontalSpeed, (0.0f), ("現在の水平速度", 0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // 今の水平の速さ(持ち越しを含む)
+		REFLECT_FIELD(float, verticalSpeed,   (0.0f), ("現在の垂直速度",   0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // 今の縦の速さ
 		
 		REFLECT_FIELD(float, landingHorizontalSpeed, (0.0f), ("Landing Horizontal Speed", 0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // 空中にいた最後のフレームの水平の速さ
 		REFLECT_FIELD(float, landingVerticalSpeed,   (0.0f), ("Landing Vertical Speed",   0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // 空中にいた最後のフレームの縦の速さ

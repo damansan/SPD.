@@ -18,7 +18,7 @@ struct SequencerComponent
 	REFLECT_BEGIN(SequencerComponent, "Sequencer")
 
 		// 各フラグ
-		REFLECT_FIELD(bool, animExit,   (false), ("Anim Exit",  0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient))
+		REFLECT_FIELD(bool, animExit,   (false), ("アニメーション終了フラグ",  0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient))
 
 
 	REFLECT_END()

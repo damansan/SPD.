@@ -9,12 +9,12 @@ enum class EntityCategory
 
 REFLECT_ENUM(EntityCategory)
 
-    REFLECT_ENUM_VALUE(None,   EntityCategory::None,   "None")
-    REFLECT_ENUM_VALUE(Player, EntityCategory::Player, "Player")
-    REFLECT_ENUM_VALUE(Enemy,  EntityCategory::Enemy,  "Enemy")
-    REFLECT_ENUM_VALUE(Stage,  EntityCategory::Stage,  "Stage")
-    REFLECT_ENUM_VALUE(Object, EntityCategory::Object, "Object")
-    REFLECT_ENUM_VALUE(Camera, EntityCategory::Camera, "Camera")
+    REFLECT_ENUM_VALUE(None,   EntityCategory::None,   "なし")
+    REFLECT_ENUM_VALUE(Player, EntityCategory::Player, "プレイヤー")
+    REFLECT_ENUM_VALUE(Enemy,  EntityCategory::Enemy,  "敵")
+    REFLECT_ENUM_VALUE(Stage,  EntityCategory::Stage,  "ステージ")
+    REFLECT_ENUM_VALUE(Object, EntityCategory::Object, "オブジェクト")
+    REFLECT_ENUM_VALUE(Camera, EntityCategory::Camera, "カメラ")
 
 REFLECT_ENUM_END()
 

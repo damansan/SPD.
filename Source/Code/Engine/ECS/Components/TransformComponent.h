@@ -6,9 +6,9 @@ struct TransformComponent
 {
 	REFLECT_BEGIN(TransformComponent, "Transform")
 
-		REFLECT_FIELD(DirectX::XMFLOAT3, position, (0.0f, 0.0f, 0.0f), ("Position", 0.0f, 0.0f, 0.1f))  // 位置
-		REFLECT_FIELD(DirectX::XMFLOAT3, rotation, (0.0f, 0.0f, 0.0f), ("Rotation", 0.0f, 0.0f, 0.01f)) // 回転
-		REFLECT_FIELD(DirectX::XMFLOAT3, scale,    (1.0f, 1.0f, 1.0f), ("Scale",    0.0f, 0.0f, 0.01f)) // スケール
+		REFLECT_FIELD(DirectX::XMFLOAT3, position, (0.0f, 0.0f, 0.0f), ("位置", 0.0f, 0.0f, 0.1f))  // 位置
+		REFLECT_FIELD(DirectX::XMFLOAT3, rotation, (0.0f, 0.0f, 0.0f), ("回転", 0.0f, 0.0f, 0.01f)) // 回転
+		REFLECT_FIELD(DirectX::XMFLOAT3, scale,    (1.0f, 1.0f, 1.0f), ("拡縮",    0.0f, 0.0f, 0.01f)) // スケール
 		
 	REFLECT_END()
 

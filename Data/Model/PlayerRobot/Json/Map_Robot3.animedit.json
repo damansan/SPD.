@@ -32,6 +32,14 @@
             "trimEnd": 0.9000000357627869,
             "sectionsXZ": [],
             "sectionsY": []
+        },
+        {
+            "clipName": "AS_CA_Idle",
+            "yawOffsetDegrees": 0.0,
+            "trimStart": 2.8499999046325684,
+            "trimEnd": -1.0,
+            "sectionsXZ": [],
+            "sectionsY": []
         }
     ]
 }

@@ -6,7 +6,7 @@ struct AnimationSpeedComponent
 {
 	REFLECT_BEGIN(AnimationSpeedComponent, "Animation Speed")
 		
-		REFLECT_FIELD(std::string, animationSpeedPath, (""), ("Speed Curve File", 0.0f, 0.0f, 0.1f, "ANIMSPEED_PATH")) // .animspeedファイルのパス
+		REFLECT_FIELD(std::string, animationSpeedPath, (""), (".animspeedファイルパス", 0.0f, 0.0f, 0.1f, "ANIMSPEED_PATH")) // .animspeedファイルのパス
 	
 	REFLECT_END()
 };

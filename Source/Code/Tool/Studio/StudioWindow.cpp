@@ -140,6 +140,13 @@ void StudioWindow::Render()
 	// フラスタム更新
 	renderSystem.SetFrustum(camera.GetView(), camera.GetProjection());
 
+	// 影の設定
+	{
+		const auto& lightDir4 = lightManager.GetDirectionalLight().direction;
+		DirectX::XMFLOAT3 lightDir = { lightDir4.x, lightDir4.y, lightDir4.z };
+		renderSystem.SetShadowParams(lightDir, camera.GetView(), camera.GetProjection());
+	}
+
 	// スカイボックス描画
 	shared->skyBox.Render(
 		dc,

@@ -31,20 +31,20 @@ struct AnimatorComponent
     REFLECT_BEGIN(AnimatorComponent,"Animator")
 
         // 再生関連
-        REFLECT_FIELD(float, playSpeed, (1.0f),  ("Play Speed", 0.0f, 3.0f))                 // 再生速度
-        REFLECT_FIELD(bool,  loop,      (true),  ("Loop"))                                   // ループフラグ
-        REFLECT_FIELD(bool,  isEnd,     (false), ("Is End",     0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // 再生終了フラグ
+        REFLECT_FIELD(float, playSpeed, (1.0f),  ("再生速度", 0.0f, 3.0f))                 // 再生速度
+        REFLECT_FIELD(bool,  loop,      (true),  ("ループ再生"))                                   // ループフラグ
+        REFLECT_FIELD(bool,  isEnd,     (false), ("再生終了",     0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // 再生終了フラグ
         
-        REFLECT_FIELD(float, normalizedTime, (0.0f), ("Normalized Time", 0.0f, 1.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // 今のクリップがどこまで進んだか
+        REFLECT_FIELD(float, normalizedTime, (0.0f), ("アニメーション進行度", 0.0f, 1.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // 今のクリップがどこまで進んだか
         
         // ブレンド関連
-        REFLECT_FIELD(float, blendRate, (0.0f),  ("Blend Rate",  0.0f, 1.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // ブレンドの進み具合
-        REFLECT_FIELD(bool, isBlending, (false), ("Is Blending", 0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // ブレンド中か
+        REFLECT_FIELD(float, blendRate, (0.0f),  ("ブレンド進行度",  0.0f, 1.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // ブレンドの進み具合
+        REFLECT_FIELD(bool, isBlending, (false), ("ブレンド中", 0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // ブレンド中か
 
         // ルートモーション関連
-        REFLECT_FIELD(bool, useRootMotionY,            (false), ("Use Root Motion Y")) // Y軸適応
-        REFLECT_FIELD(bool, useRootMotion,             (false), ("Use Root Motion"))   // ルートモーション使用
-        REFLECT_FIELD(std::string, activeRootMotionNode, (""), ("Active Root Node", 0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // 実際に使っているルートノード名
+        REFLECT_FIELD(bool, useRootMotionY,            (false), ("ルートモーション Y 軸使用")) // Y軸適応
+        REFLECT_FIELD(bool, useRootMotion,             (false), ("ルートモーション XZ 軸使用"))   // ルートモーション使用
+        REFLECT_FIELD(std::string, activeRootMotionNode, (""), ("ルートノード", 0.0f, 0.0f, 0.1f, "", FieldFlags::VisibleOnly | FieldFlags::Transient)) // 実際に使っているルートノード名
     
         REFLECT_END()
 
